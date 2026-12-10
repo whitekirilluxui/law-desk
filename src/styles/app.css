@@ -226,3 +226,54 @@ a.law-tag:focus-visible {
 [data-jur].is-filtered-out {
   display: none;
 }
+
+/* ── Ползунок страницы: системная полоса скрыта, свой появляется при прокрутке и наведении ── */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+.page-scroll {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  width: 14px;
+  padding: 2px 3px;
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.page-scroll:hover,
+.page-scroll.is-visible {
+  opacity: 1;
+  transition-duration: 150ms;
+}
+.page-scroll.is-off {
+  display: none;
+}
+.page-scroll__thumb {
+  width: 6px;
+  margin-left: auto;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--gray-950) 28%, transparent);
+  transition: width 150ms ease-out, background-color 150ms ease-out;
+  touch-action: none;
+}
+.page-scroll:hover .page-scroll__thumb,
+.page-scroll.is-dragging .page-scroll__thumb {
+  width: 8px;
+  background: color-mix(in srgb, var(--gray-950) 42%, transparent);
+}
+@media (pointer: coarse) {
+  .page-scroll {
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-scroll,
+  .page-scroll__thumb {
+    transition: none;
+  }
+}
