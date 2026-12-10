@@ -25,11 +25,9 @@ const command = `get_app_analysis("${app.id}")`;
   <main class="container">
     <div class="head">
       <Crumbs items={[{ label: app.name }]} />
-      <div class="head__title">
-        <img class="app-logo" src={app.logo} alt="" width="72" height="72" />
-        <h1 class="t-h2">{app.name}</h1>
-      </div>
-      <p class="t-body-l muted head__about">{app.about}</p>
+      <img class="app-logo head__logo" src={app.logo} alt="" width="64" height="64" />
+      <h1 class="t-h3">{app.name}</h1>
+      <p class="t-body-m muted head__about">{app.about}</p>
     </div>
 
     <section class="summary" aria-label="Превью анализа">
@@ -78,17 +76,6 @@ const command = `get_app_analysis("${app.id}")`;
         </div>
       </details>
 
-      <div class="runs">
-        <p class="t-caption muted">Когда записывали · iOS</p>
-        <ul class="tags">
-          {app.runs.map((r) => <li class="pill t-body-xs" title={r.note}>{r.date} · {r.note}</li>)}
-        </ul>
-      </div>
-
-      <div class="agent">
-        <code class="t-body-xs">{command}</code>
-        <Button variant="inverse" class="agent__btn" data-copy={command}>Скопировать</Button>
-      </div>
     </section>
 
     <div data-tabs>
@@ -127,20 +114,19 @@ const command = `get_app_analysis("${app.id}")`;
       </section>
     </div>
   </main>
+  <Button class="mcp-fab" data-copy={command}>Скопировать для MCP</Button>
 </Base>
 
 <style>
   .head {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-xs);
+    align-items: flex-start;
+    gap: var(--gap-3xs);
     padding-block: var(--gap-s) var(--gap-s);
   }
-  .head__title {
-    display: flex;
-    align-items: center;
-    gap: var(--gap-xs);
-    margin-top: var(--gap-2xs);
+  .head__logo {
+    margin-block: var(--gap-xs) var(--space-8);
   }
   .head__about {
     max-width: 880px;
@@ -239,25 +225,6 @@ const command = `get_app_analysis("${app.id}")`;
     color: var(--color-element-border-2);
   }
 
-  .runs {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-3xs);
-    padding: var(--gap-xs);
-    border-radius: var(--radius-24);
-    background: var(--color-surface-secondary);
-  }
-  .runs .pill {
-    background: var(--color-surface-primary);
-  }
-  .agent {
-    align-self: stretch;
-    border-radius: var(--radius-24);
-  }
-  .agent :global(.agent__btn) {
-    --btn-height: 44px;
-    height: 44px;
-  }
 
   .tabs {
     margin-bottom: var(--gap-xs);

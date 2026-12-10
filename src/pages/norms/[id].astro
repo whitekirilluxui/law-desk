@@ -53,10 +53,7 @@ const command = `get_norm("${norm.id}")`;
           <ul class="ui t-body-m">
             {norm.ui.map((p) => <li>{p}</li>)}
           </ul>
-          <div class="agent">
-            <code class="t-body-xs">{command}</code>
-            <Button variant="inverse" class="agent__btn" data-copy={command}>Скопировать</Button>
-          </div>
+
         </div>
       </section>
 
@@ -77,6 +74,7 @@ const command = `get_norm("${norm.id}")`;
       </section>
     </div>
   </main>
+  <Button class="mcp-fab" data-copy={command}>Скопировать для MCP</Button>
 </Base>
 
 <style>
@@ -126,13 +124,6 @@ const command = `get_norm("${norm.id}")`;
     padding: var(--gap-2xs) var(--gap-xs);
     border-radius: var(--radius-20);
     background: var(--color-surface-secondary);
-  }
-  .agent {
-    margin-top: var(--gap-2xs);
-  }
-  .agent :global(.agent__btn) {
-    --btn-height: 44px;
-    height: 44px;
   }
   .app {
     padding-top: var(--gap-s);

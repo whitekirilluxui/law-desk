@@ -25,15 +25,24 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
         <p class="t-body-s muted">{NORMS.length} норм · {Object.keys(LAWS).length} законов</p>
       </div>
       <ul class="norms">
-        {NORMS.map((n) => (
-          <li>
-            <a class="norm-card" href={`/norms/${n.id}/`} title={n.short}>
-              <LawTag law={n.law} text={`${LAWS[n.law].tag}, ${n.ref}`} size="s" />
-              <h3 class="t-body-m">{n.title}</h3>
-              <p class="norm-card__foot t-body-xs muted">{appsFor(n.id).length} из {APPS.length} приложений</p>
-            </a>
-          </li>
-        ))}
+        {NORMS.map((n) => {
+          const apps = appsFor(n.id);
+          const shown = apps.slice(0, 5);
+          return (
+            <li>
+              <a class="norm-card" href={`/norms/${n.id}/`} title={n.short}>
+                <div class="norm-card__head">
+                  <LawTag law={n.law} text={`${LAWS[n.law].tag}, ${n.ref}`} size="s" />
+                  <h3 class="t-body-m">{n.title}</h3>
+                </div>
+                <div class="norm-card__apps" aria-label={`Разобрано в ${apps.map((x) => x.name).join(', ')}`}>
+                  {shown.map((x) => <img class="app-logo" src={x.logo} alt="" width="32" height="32" />)}
+                  {apps.length > 5 && <span class="norm-card__more t-body-xs">+{apps.length - 5}</span>}
+                </div>
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
 
@@ -89,13 +98,15 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
     max-width: 960px;
   }
 
-  /* Нормы: 2 ряда, 5 в ряд; если норм больше 10 — листаются вбок */
+  /* Нормы: одна лента вертикальных карточек, листается вбок */
   .norms {
     display: grid;
     grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-columns: calc((100% - 4 * var(--gap-3xs)) / 5);
+    grid-auto-columns: 264px;
     gap: var(--gap-3xs);
+    margin-inline: calc(-1 * var(--container-pad));
+    padding-inline: var(--container-pad);
+    scroll-padding-inline: var(--container-pad);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -109,23 +120,41 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
   .norm-card {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-8);
+    justify-content: space-between;
+    gap: var(--gap-s);
     height: 100%;
-    min-height: 136px;
-    padding: var(--gap-2xs);
-    border-radius: var(--radius-20);
+    min-height: 272px;
+    padding: var(--gap-xs);
+    border-radius: var(--radius-24);
     background: var(--color-surface-secondary);
+    transition: scale 150ms ease-out;
+  }
+  .norm-card__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-2xs);
   }
   .norm-card h3 {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
     transition: opacity 150ms ease-out;
   }
-  .norm-card__foot {
-    margin-top: auto;
+  .norm-card__apps {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .norm-card__more {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding-inline: var(--space-10);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-primary);
+    color: var(--color-text-secondary);
   }
   @media (hover: hover) and (pointer: fine) {
     .norm-card:hover h3 {
@@ -136,9 +165,6 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
     .norm-card:active {
       scale: 0.98;
     }
-  }
-  .norm-card {
-    transition: scale 150ms ease-out;
   }
 
   .apps {
@@ -160,10 +186,24 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
     border-radius: var(--radius-32);
     background: var(--color-surface-secondary);
   }
+  /* Рамка экрана: скругление и обводка на рамке, у картинки — нет; clip-path даёт ровный край при сдвиге ленты */
   .carousel__viewport {
+    position: relative;
     width: min(100%, 260px);
-    overflow: hidden;
-    border-radius: var(--radius-24);
+    border-radius: var(--radius-28);
+    clip-path: inset(0 round var(--radius-28));
+  }
+  .carousel__viewport::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--color-element-border-2);
+    pointer-events: none;
+  }
+  .carousel :global(.phone) {
+    border: 0;
+    border-radius: 0;
   }
   .carousel__track {
     display: flex;
@@ -211,20 +251,9 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
   }
 
   @media (max-width: 1023px) {
-    .norms {
-      grid-auto-columns: calc((100% - 2 * var(--gap-3xs)) / 2.6);
-    }
     .apps {
       grid-template-columns: 1fr;
       max-width: 480px;
-    }
-  }
-  @media (max-width: 767px) {
-    .norms {
-      grid-auto-columns: 62%;
-      margin-inline: calc(-1 * var(--container-pad));
-      padding-inline: var(--container-pad);
-      scroll-padding-inline: var(--container-pad);
     }
   }
 </style>
