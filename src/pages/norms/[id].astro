@@ -103,7 +103,9 @@ const command = `get_norm("${norm.id}")`;
     display: flex;
     flex-direction: column;
     gap: var(--gap-xs);
-    padding-block: var(--gap-s) var(--gap-l);
+    padding-block: var(--gap-s) var(--gap-s);
+    margin-bottom: var(--gap-s);
+    border-bottom: 1px solid var(--color-element-border-2);
   }
   .head .tags {
     margin-top: var(--gap-2xs);
@@ -187,6 +189,11 @@ const command = `get_norm("${norm.id}")`;
   }
   .app {
     padding-top: var(--gap-s);
+  }
+  /* под шапкой приложения линии нет — она только между находками */
+  .app__head + :global(.finding) {
+    border-top: 0;
+    padding-top: var(--gap-xs);
   }
   .app__head {
     display: flex;

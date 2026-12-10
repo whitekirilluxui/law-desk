@@ -19,12 +19,12 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
       <h1 class="t-h2">Нормы в интерфейсах<br /><span class="muted">Как финансовые приложения показывают требования закона на экранах</span></h1>
     </section>
 
-    <section class="section container" aria-labelledby="norms-title">
-      <div class="section__head">
+    <section class="section norms-section" aria-labelledby="norms-title">
+      <div class="section__head container">
         <h2 class="t-h3" id="norms-title">Нормы</h2>
         <p class="t-body-s muted">{NORMS.length} норм · {Object.keys(LAWS).length} законов</p>
       </div>
-      <ul class="norms">
+      <ul class="norms" data-drag-scroll>
         {NORMS.map((n) => {
           const apps = appsFor(n.id);
           const shown = apps.slice(0, 5);
@@ -88,6 +88,7 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
 
 <script>
   import '../scripts/carousel';
+  import '../scripts/drag-scroll';
 </script>
 
 <style>
@@ -99,15 +100,18 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
   }
 
   /* Нормы: одна лента вертикальных карточек, листается вбок */
+  #norms-title {
+    scroll-margin-top: 0;
+  }
   .norms {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 264px;
     gap: var(--gap-3xs);
     /* лента — во всю ширину окна, первая карточка — по краю колонки */
-    margin-inline: calc(50% - 50vw);
-    padding-inline: calc(50vw - 50%);
-    scroll-padding-inline: calc(50vw - 50%);
+    /* лента — во всю ширину окна, поля как у колонки страницы */
+    padding-inline: var(--container-pad);
+    scroll-padding-inline: var(--container-pad);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -117,6 +121,15 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
   }
   .norms li {
     scroll-snap-align: start;
+  }
+  /* пока тянут мышью — без привязки к карточкам и без выделения текста */
+  .norms.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+  .norms.is-dragging a {
+    pointer-events: none;
   }
   .norm-card {
     display: flex;
