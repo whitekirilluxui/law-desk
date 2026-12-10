@@ -179,6 +179,11 @@ a.law-tag:focus-visible {
 .finding__label {
   color: var(--color-text-secondary);
 }
+.finding__fix {
+  padding: var(--gap-2xs) var(--gap-xs);
+  border-radius: var(--radius-24);
+  background: var(--color-surface-secondary);
+}
 
 @media (max-width: 767px) {
   .finding {

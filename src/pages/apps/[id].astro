@@ -35,6 +35,8 @@ const command = `get_app_analysis("${app.id}")`;
         <div><dt class="t-caption muted">Продукт</dt><dd class="t-body-m">{app.product}</dd></div>
         <div><dt class="t-caption muted">Кредитор</dt><dd class="t-body-m">{app.creditor}</dd></div>
         <div><dt class="t-caption muted">По закону</dt><dd class="t-body-m">{app.legal}</dd></div>
+        <div><dt class="t-caption muted">Версия приложения</dt><dd class="t-body-m">{app.version}</dd></div>
+        <div class="facts__wide"><dt class="t-caption muted">Условия записи</dt><dd class="t-body-m">{app.conditions}</dd></div>
       </dl>
       <dl class="stats">
         <div><dt class="t-body-s muted">Экранов</dt><dd class="t-h3">{app.screens.length}</dd></div>
@@ -76,6 +78,22 @@ const command = `get_app_analysis("${app.id}")`;
         </div>
       </details>
 
+    </section>
+
+    <section class="focus" aria-label="Главное в анализе">
+      <a class="focus__main" href={`#${app.focus.main.finding}`}>
+        <p class="t-caption muted">Главный вопрос</p>
+        <p class="t-h4">{app.focus.main.title}</p>
+        <p class="t-body-s muted">{app.focus.main.text}</p>
+      </a>
+      <div class="focus__quick">
+        <p class="t-caption muted">Проще всего поправить</p>
+        <ul>
+          {app.focus.quick.map((q) => (
+            <li><a class="t-body-s" href={`#${q.finding}`}>{q.text}<Icon name="arrow-down-line" size={16} class="focus__arrow" /></a></li>
+          ))}
+        </ul>
+      </div>
     </section>
 
     <div data-tabs>
@@ -148,6 +166,59 @@ const command = `get_app_analysis("${app.id}")`;
   }
   .facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .facts__wide {
+    grid-column: span 2;
+  }
+  .focus {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-2xs);
+    margin: calc(var(--gap-l) * -1 + var(--gap-2xs)) 0 var(--gap-l);
+  }
+  .focus__main,
+  .focus__quick {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: var(--gap-xs);
+    border-radius: var(--radius-24);
+    background: var(--color-surface-secondary);
+  }
+  .focus__main {
+    color: inherit;
+    text-decoration: none;
+    transition: opacity 150ms ease-out;
+  }
+  .focus__main:hover .t-h4 {
+    opacity: 0.6;
+  }
+  .focus__quick ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .focus__quick a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    color: inherit;
+    text-decoration: none;
+  }
+  .focus__quick :global(.focus__arrow) {
+    rotate: -90deg;
+    flex: none;
+  }
+  .focus__quick a:hover {
+    opacity: 0.6;
+  }
+  @media (max-width: 767px) {
+    .focus {
+      grid-template-columns: 1fr;
+    }
   }
   .stats {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -282,6 +353,9 @@ const command = `get_app_analysis("${app.id}")`;
     .facts,
     .stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .facts__wide {
+      grid-column: 1 / -1;
     }
     .checks__body {
       grid-template-columns: 1fr;

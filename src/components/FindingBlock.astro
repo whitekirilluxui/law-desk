@@ -50,5 +50,17 @@ const caption = (id: string) => app.screens.find((s) => s.id === id)?.caption ??
       <p class="finding__label t-caption">Простыми словами</p>
       <p class="t-body-s">{f.means}</p>
     </div>
+    {f.ours && (
+      <div class="finding__part finding__part--ours">
+        <p class="finding__label t-caption">Наш вывод, не текст закона</p>
+        <p class="t-body-s">{f.ours}</p>
+      </div>
+    )}
+    {f.fix && (
+      <div class="finding__part finding__fix">
+        <p class="finding__label t-caption">Что можно сделать</p>
+        <p class="t-body-s">{f.fix}</p>
+      </div>
+    )}
   </div>
 </article>
