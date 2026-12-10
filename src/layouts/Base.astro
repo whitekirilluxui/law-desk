@@ -5,7 +5,7 @@ import '../styles/typography.css';
 import '../styles/base.css';
 import '../styles/app.css';
 import Header from '../components/Header.astro';
-import Icon from '../components/Icon.astro';
+import Button from '../components/Button.astro';
 
 interface Props {
   title: string;
@@ -35,9 +35,7 @@ const { title, description = 'Как финансовые приложения �
       <footer class="footer container t-body-xs">
         <p>Справочная информация, не юридическая консультация. Нормы сверены 21.10.2026 — перед использованием сверяйте с первоисточником.</p>
       </footer>
-      <button class="to-top" type="button" aria-label="Наверх">
-        <Icon name="arrow-down-line" size={24} class="to-top__icon" />
-      </button>
+      <Button variant="secondary" class="to-top" label="Наверх" iconLeft="arrow-down-line" />
     </div>
     <script>
       import '../scripts/tabs';

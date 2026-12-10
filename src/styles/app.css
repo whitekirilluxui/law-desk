@@ -74,42 +74,25 @@ a.law-tag:focus-visible {
   background: var(--color-surface-secondary);
 }
 
-/* Кнопка «Наверх» — левый нижний угол, на уровне «Скопировать для MCP» */
-.to-top {
+/* Кнопка «Наверх» — Button Secondary с одной иконкой, левый нижний угол, на уровне «Скопировать для MCP» */
+.to-top.btn {
   position: fixed;
   left: var(--layout-page-padding);
   bottom: var(--layout-page-padding);
   z-index: 10;
-  display: grid;
-  place-items: center;
-  width: var(--size-button-height);
-  height: var(--size-button-height);
-  border-radius: var(--radius-full);
-  background: var(--color-surface-primary-inversion);
-  color: var(--color-text-primary-inversion);
   box-shadow: var(--effect-shadow-floating);
   opacity: 0;
   translate: 0 12px;
   pointer-events: none;
   transition: opacity 200ms ease-out, translate 200ms ease-out, scale 150ms ease-out;
 }
-.to-top.is-visible {
+.to-top.btn.is-visible {
   opacity: 1;
   translate: 0 0;
   pointer-events: auto;
 }
-.to-top .to-top__icon {
+.to-top svg {
   rotate: 180deg;
-}
-@media (hover: hover) and (pointer: fine) {
-  .to-top:hover .to-top__icon {
-    opacity: 0.6;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .to-top:active {
-    scale: 0.96;
-  }
 }
 
 /* Фиксированная кнопка «Скопировать для MCP» — правый нижний угол */
