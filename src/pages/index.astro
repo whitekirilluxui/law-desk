@@ -104,9 +104,10 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
     grid-auto-flow: column;
     grid-auto-columns: 264px;
     gap: var(--gap-3xs);
-    margin-inline: calc(-1 * var(--container-pad));
-    padding-inline: var(--container-pad);
-    scroll-padding-inline: var(--container-pad);
+    /* лента — во всю ширину окна, первая карточка — по краю колонки */
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+    scroll-padding-inline: calc(50vw - 50%);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;

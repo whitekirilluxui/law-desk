@@ -1,0 +1,111 @@
+---
+/**
+ * Схема-прототип к паре «как надо / как не надо»: серая мини-карточка без бренда.
+ * Выделение — обводкой: зелёной у «как надо», красной пунктирной у «как не надо».
+ */
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+const good = name.endsWith('-good');
+---
+
+<div class:list={['sk', good ? 'sk--good' : 'sk--bad']} aria-hidden="true">
+  <div class="sk__img"></div>
+  <div class="sk__line sk__line--title"></div>
+  {name.startsWith('price-one') && (
+    <>
+      <p class="sk__price">12 980 ₽</p>
+      <div class="sk__mark">
+        <span>Частями</span>
+        <b>{good ? '4 × 3 245 ₽' : '4 × 3 490 ₽'}</b>
+        <em>{good ? 'итого 12 980 ₽' : 'итого 13 960 ₽'}</em>
+      </div>
+    </>
+  )}
+  {name.startsWith('price-labels') && (
+    <div class="sk__mark sk__prices">
+      <p><b>11 980 ₽</b>{good && <span>картой площадки</span>}</p>
+      <p><b>12 980 ₽</b>{good && <span>другой картой</span>}</p>
+      <p><b>4 × 3 245 ₽</b>{good && <span>частями</span>}</p>
+    </div>
+  )}
+  <div class="sk__btn"></div>
+</div>
+
+<style>
+  .sk {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    width: 100%;
+    max-width: 220px;
+    padding: var(--space-12);
+    border-radius: var(--radius-20);
+    background: var(--color-surface-primary);
+    font-family: var(--typography-family-sans);
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--color-text-primary);
+  }
+  .sk__img {
+    height: 72px;
+    border-radius: var(--radius-12);
+    background: var(--color-surface-secondary);
+  }
+  .sk__line {
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-element-border-2);
+  }
+  .sk__line--title {
+    width: 70%;
+  }
+  .sk__price {
+    font-size: 18px;
+    line-height: 22px;
+  }
+  .sk__mark {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--space-6);
+    padding: var(--space-8);
+    border-radius: var(--radius-12);
+  }
+  .sk__mark span,
+  .sk__mark em {
+    color: var(--color-text-secondary);
+    font-style: normal;
+  }
+  .sk__mark em {
+    flex-basis: 100%;
+  }
+  .sk__prices {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sk__prices p {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+  .sk__prices b {
+    font-weight: 500;
+  }
+  .sk__mark b {
+    font-weight: 500;
+  }
+  .sk--good .sk__mark {
+    box-shadow: inset 0 0 0 2px var(--color-element-success);
+  }
+  .sk--bad .sk__mark {
+    outline: 2px dashed var(--red-400);
+    outline-offset: -2px;
+  }
+  .sk__btn {
+    height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-primary-inversion);
+  }
+</style>

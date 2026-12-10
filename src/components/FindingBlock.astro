@@ -36,18 +36,18 @@ const caption = (id: string) => app.screens.find((s) => s.id === id)?.caption ??
       })}
     </div>
     <H class="t-h4">{f.title}</H>
+    <div class="finding__part">
+      <p class="finding__label t-caption">Как сделано в {app.name}</p>
+      <p class="t-body-s">{f.saw}</p>
+    </div>
     {f.rule && (
       <div class="finding__part">
-        <p class="finding__label t-caption">Правило</p>
+        <p class="finding__label t-caption">Что говорит закон</p>
         <p class="t-body-s">{f.rule}</p>
       </div>
     )}
     <div class="finding__part">
-      <p class="finding__label t-caption">Что видели</p>
-      <p class="t-body-s">{f.saw}</p>
-    </div>
-    <div class="finding__part">
-      <p class="finding__label t-caption">Что это значит</p>
+      <p class="finding__label t-caption">Простыми словами</p>
       <p class="t-body-s">{f.means}</p>
     </div>
   </div>
