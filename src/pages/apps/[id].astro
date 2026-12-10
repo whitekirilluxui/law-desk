@@ -26,7 +26,7 @@ const command = `get_app_analysis("${app.id}")`;
     <div class="head">
       <Crumbs items={[{ label: app.name }]} />
       <div class="head__title">
-        <img src={app.logo} alt="" width="72" height="72" />
+        <img class="app-logo" src={app.logo} alt="" width="72" height="72" />
         <h1 class="t-h2">{app.name}</h1>
       </div>
       <p class="t-body-l muted head__about">{app.about}</p>
@@ -141,9 +141,6 @@ const command = `get_app_analysis("${app.id}")`;
     align-items: center;
     gap: var(--gap-xs);
     margin-top: var(--gap-2xs);
-  }
-  .head__title img {
-    border-radius: var(--radius-20);
   }
   .head__about {
     max-width: 880px;

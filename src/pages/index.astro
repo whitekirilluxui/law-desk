@@ -4,8 +4,12 @@ import Phone from '../components/Phone.astro';
 import LawTag from '../components/LawTag.astro';
 import { NORMS, LAWS } from '../data/norms';
 import { APPS, appNorms } from '../data/apps';
-import { normById } from '../data/norms';
 
+const plural = (n: number, one: string, few: string, many: string) => {
+  const m10 = n % 10, m100 = n % 100;
+  const w = m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
+  return `${n} ${w}`;
+};
 const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(normId));
 ---
 
@@ -21,30 +25,21 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
         <p class="t-body-s muted">{NORMS.length} норм · {Object.keys(LAWS).length} законов</p>
       </div>
       <ul class="norms">
-        {NORMS.map((n) => {
-          const apps = appsFor(n.id);
-          return (
-            <li>
-              <a class="norm-card" href={`/norms/${n.id}/`}>
-                <div class="tags">
-                  <LawTag law={n.law} text={`${LAWS[n.law].tag}, ${n.ref}`} size="s" />
-                </div>
-                <h3 class="t-h5">{n.title}</h3>
-                <p class="t-body-s muted">{n.short}</p>
-                <p class="norm-card__foot t-body-xs muted">
-                  {apps.length ? `Разобрано в ${apps.map((a) => a.name).join(', ')}` : 'Пока без разборов'}
-                </p>
-              </a>
-            </li>
-          );
-        })}
+        {NORMS.map((n) => (
+          <li>
+            <a class="norm-card" href={`/norms/${n.id}/`} title={n.short}>
+              <LawTag law={n.law} text={`${LAWS[n.law].tag}, ${n.ref}`} size="s" />
+              <h3 class="t-body-m">{n.title}</h3>
+              <p class="norm-card__foot t-body-xs muted">{appsFor(n.id).length} из {APPS.length} приложений</p>
+            </a>
+          </li>
+        ))}
       </ul>
     </section>
 
     <section class="section container" aria-labelledby="apps-title">
       <div class="section__head">
         <h2 class="t-h3" id="apps-title">Приложения</h2>
-        <p class="t-body-s muted">Оплата частями на маркетплейсах</p>
       </div>
       <ul class="apps">
         {APPS.map((a, k) => (
@@ -67,19 +62,11 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
                 </div>
               </div>
               <div class="app-card__info">
-                <div class="app-card__name">
-                  <img src={a.logo} alt="" width="40" height="40" />
-                  <div>
-                    <h3 class="t-h5">{a.name}</h3>
-                    <p class="t-body-s muted">{a.product} · {a.legal.toLowerCase()}</p>
-                  </div>
-                </div>
-                <p class="t-body-xs muted">Анализ — {a.analysed.toLowerCase()} · скриншоты — {a.shots}</p>
-                <div class="tags">
-                  {appNorms(a).map((id) => {
-                    const n = normById(id);
-                    return <LawTag law={n.law} text={n.title} size="s" />;
-                  })}
+                <img class="app-logo" src={a.logo} alt="" width="48" height="48" />
+                <div class="app-card__text">
+                  <h3 class="t-h5">{a.name}</h3>
+                  <p class="t-body-s muted">{a.product} · {a.legal.replace(/ \(.*\)/, '').toLowerCase()}</p>
+                  <p class="t-body-xs muted">{plural(appNorms(a).length, 'норма', 'нормы', 'норм')} · экраны {a.shots.replace(' 2026', '')}, разбор — {a.analysed.toLowerCase()}</p>
                 </div>
               </div>
             </a>
@@ -102,35 +89,56 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
     max-width: 960px;
   }
 
+  /* Нормы: 2 ряда, 5 в ряд; если норм больше 10 — листаются вбок */
   .norms {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gap-2xs);
+    grid-auto-flow: column;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: calc((100% - 4 * var(--gap-3xs)) / 5);
+    gap: var(--gap-3xs);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .norms::-webkit-scrollbar {
+    display: none;
+  }
+  .norms li {
+    scroll-snap-align: start;
   }
   .norm-card {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-3xs);
+    align-items: flex-start;
+    gap: var(--space-8);
     height: 100%;
-    padding: var(--gap-xs);
-    border-radius: var(--radius-24);
+    min-height: 136px;
+    padding: var(--gap-2xs);
+    border-radius: var(--radius-20);
     background: var(--color-surface-secondary);
-    transition: scale 150ms ease-out;
   }
   .norm-card h3 {
-    margin-top: var(--space-8);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: opacity 150ms ease-out;
   }
   .norm-card__foot {
     margin-top: auto;
-    padding-top: var(--gap-2xs);
   }
   @media (hover: hover) and (pointer: fine) {
     .norm-card:hover h3 {
       opacity: 0.6;
     }
   }
-  .norm-card h3 {
-    transition: opacity 150ms ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    .norm-card:active {
+      scale: 0.98;
+    }
+  }
+  .norm-card {
+    transition: scale 150ms ease-out;
   }
 
   .apps {
@@ -166,32 +174,32 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
   }
   .carousel__dots {
     display: flex;
-    gap: var(--space-6);
+    gap: var(--space-4);
   }
   .carousel__dot {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     border-radius: var(--radius-full);
     background: var(--color-element-border-2);
     transition: background-color 150ms ease-out, width 300ms ease-out;
   }
   .carousel__dot[aria-current='true'] {
-    width: 20px;
-    background: var(--color-element-primary);
+    width: 12px;
+    background: var(--color-element-secondary);
   }
   .app-card__info {
     display: flex;
-    flex-direction: column;
-    gap: var(--gap-3xs);
-  }
-  .app-card__name {
-    display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--gap-2xs);
-    margin-bottom: var(--space-4);
   }
-  .app-card__name img {
-    border-radius: var(--radius-12);
+  .app-card__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .app-card__text h3 {
+    margin-bottom: var(--space-2);
   }
   .app-card h3 {
     transition: opacity 150ms ease-out;
@@ -204,7 +212,7 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
 
   @media (max-width: 1023px) {
     .norms {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-columns: calc((100% - 2 * var(--gap-3xs)) / 2.6);
     }
     .apps {
       grid-template-columns: 1fr;
@@ -213,7 +221,10 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
   }
   @media (max-width: 767px) {
     .norms {
-      grid-template-columns: 1fr;
+      grid-auto-columns: 62%;
+      margin-inline: calc(-1 * var(--container-pad));
+      padding-inline: var(--container-pad);
+      scroll-padding-inline: var(--container-pad);
     }
   }
 </style>

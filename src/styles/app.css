@@ -184,3 +184,11 @@ a.law-tag:focus-visible {
 [hidden] {
   display: none !important;
 }
+
+/* Иконка приложения: скругление как у самой SVG (rx 16 из 48 = 1/3), чуть с запасом — без светлой кромки */
+.app-logo {
+  flex-shrink: 0;
+  border-radius: 34%;
+  overflow: hidden;
+  clip-path: inset(0.5px round 33%);
+}

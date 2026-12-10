@@ -65,7 +65,7 @@ const command = `get_norm("${norm.id}")`;
         {byApp.map(({ app, findings }) => (
           <div class="app">
             <a class="app__head" href={`/apps/${app.id}/`}>
-              <img src={app.logo} alt="" width="48" height="48" />
+              <img class="app-logo" src={app.logo} alt="" width="48" height="48" />
               <div>
                 <h2 class="t-h4">{app.name}</h2>
                 <p class="t-body-s muted">{app.product} · {app.creditor}</p>
@@ -142,9 +142,6 @@ const command = `get_norm("${norm.id}")`;
     align-items: center;
     gap: var(--gap-2xs);
     margin-bottom: var(--gap-xs);
-  }
-  .app__head img {
-    border-radius: var(--radius-16);
   }
   @media (max-width: 767px) {
     .about {
