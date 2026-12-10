@@ -1,0 +1,21 @@
+---
+/** Экран приложения: скриншот 720 px в скруглённой рамке без мокапа. */
+interface Props {
+  id: string;
+  alt: string;
+  width?: number;
+  eager?: boolean;
+  class?: string;
+}
+const { id, alt, width = 240, eager = false, class: className } = Astro.props;
+---
+
+<img
+  class:list={['phone', className]}
+  src={`/screens/${id}.webp`}
+  alt={alt}
+  width={width}
+  height={Math.round((width * 1560) / 720)}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>

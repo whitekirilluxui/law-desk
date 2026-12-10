@@ -1,0 +1,154 @@
+---
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import LawTag from '../../components/LawTag.astro';
+import Button from '../../components/Button.astro';
+import FindingBlock from '../../components/FindingBlock.astro';
+import { NORMS, LAWS, type Norm } from '../../data/norms';
+import { APPS } from '../../data/apps';
+
+export function getStaticPaths() {
+  return NORMS.map((norm) => ({ params: { id: norm.id }, props: { norm } }));
+}
+const { norm } = Astro.props as { norm: Norm };
+const law = LAWS[norm.law];
+const byApp = APPS.map((app) => ({ app, findings: app.findings.filter((f) => f.norms.includes(norm.id)) })).filter((x) => x.findings.length);
+const STATUS = {
+  verified: `Сверено по тексту закона ${norm.checked}`,
+  review: `По официальному обзору, ${norm.checked} — текст закона сверить`,
+};
+const command = `get_norm("${norm.id}")`;
+---
+
+<Base title={`${norm.title} — ${law.tag}, ${norm.ref}`}>
+  <main class="container">
+    <div class="head">
+      <Crumbs items={[{ label: 'Нормы' }, { label: norm.title }]} />
+      <div class="tags">
+        <LawTag law={norm.law} text={`${law.tag}, ${norm.ref}`} />
+        <span class="pill t-body-xs">Действует с {norm.since}</span>
+      </div>
+      <h1 class="t-h2">{norm.title}</h1>
+      <p class="t-body-l muted head__lead">{norm.short}</p>
+      <p class="t-body-xs muted status">
+        {STATUS[norm.status]} · <a href={norm.source.url} target="_blank" rel="noopener">{norm.source.label}</a> · {law.tag} «{law.name}»
+      </p>
+    </div>
+
+    <div data-tabs>
+      <div class="tabs t-button-s" role="tablist" aria-label="Разделы">
+        <button role="tab" id="tab-about" aria-controls="panel-about" data-hash="about" aria-selected="true">Описание и применимость</button>
+        <button role="tab" id="tab-apps" aria-controls="panel-apps" data-hash="apps" aria-selected="false" tabindex="-1">Приложения · {byApp.length}</button>
+      </div>
+
+      <section id="panel-about" role="tabpanel" aria-labelledby="tab-about" class="panel about">
+        <div class="about__col">
+          <h2 class="t-h4">Что говорит закон</h2>
+          <div class="prose t-body-m">
+            {norm.says.map((p) => <p>{p}</p>)}
+          </div>
+        </div>
+        <div class="about__col">
+          <h2 class="t-h4">Как это видно в интерфейсе</h2>
+          <ul class="ui t-body-m">
+            {norm.ui.map((p) => <li>{p}</li>)}
+          </ul>
+          <div class="agent">
+            <code class="t-body-xs">{command}</code>
+            <Button variant="inverse" class="agent__btn" data-copy={command}>Скопировать</Button>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-apps" role="tabpanel" aria-labelledby="tab-apps" class="panel" hidden>
+        {byApp.length === 0 && <p class="t-body-m muted">Разборов по этой норме пока нет.</p>}
+        {byApp.map(({ app, findings }) => (
+          <div class="app">
+            <a class="app__head" href={`/apps/${app.id}/`}>
+              <img src={app.logo} alt="" width="48" height="48" />
+              <div>
+                <h2 class="t-h4">{app.name}</h2>
+                <p class="t-body-s muted">{app.product} · {app.creditor}</p>
+              </div>
+            </a>
+            {findings.map((f) => <FindingBlock app={app} finding={f} headingLevel="h3" />)}
+          </div>
+        ))}
+      </section>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    padding-block: var(--gap-s) var(--gap-l);
+  }
+  .head .tags {
+    margin-top: var(--gap-2xs);
+  }
+  .head__lead {
+    max-width: 880px;
+  }
+  .status a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .tabs {
+    margin-bottom: var(--gap-s);
+  }
+  .panel {
+    padding-bottom: var(--gap-l);
+  }
+  .about {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-l);
+  }
+  .about__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+  }
+  .prose {
+    display: flex;
+    flex-direction: column;
+    gap: var(--typography-body-m-paragraph-spacing);
+  }
+  .ui {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-3xs);
+  }
+  .ui li {
+    padding: var(--gap-2xs) var(--gap-xs);
+    border-radius: var(--radius-20);
+    background: var(--color-surface-secondary);
+  }
+  .agent {
+    margin-top: var(--gap-2xs);
+  }
+  .agent :global(.agent__btn) {
+    --btn-height: 44px;
+    height: 44px;
+  }
+  .app {
+    padding-top: var(--gap-s);
+  }
+  .app__head {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-2xs);
+    margin-bottom: var(--gap-xs);
+  }
+  .app__head img {
+    border-radius: var(--radius-16);
+  }
+  @media (max-width: 767px) {
+    .about {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

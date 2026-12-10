@@ -1,0 +1,29 @@
+---
+/** Верхняя полоса: название сервиса слева, MCP справа. */
+---
+
+<header class="topbar container">
+  <a class="topbar__brand t-button-l" href="/">Доска норм</a>
+  <span class="topbar__note t-caption">Прототип · РФ</span>
+</header>
+
+<style>
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-xs);
+    padding-block: var(--gap-xs);
+  }
+  .topbar__brand {
+    transition: opacity 150ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .topbar__brand:hover {
+      opacity: 0.6;
+    }
+  }
+  .topbar__note {
+    color: var(--color-text-secondary);
+  }
+</style>

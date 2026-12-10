@@ -1,0 +1,54 @@
+---
+/**
+ * Блок анализа: слева один-два экрана, справа — флоу и нормы, заголовок,
+ * «Правило», «Что видели», «Что это значит». Используется на странице приложения и на странице нормы.
+ */
+import Phone from './Phone.astro';
+import LawTag from './LawTag.astro';
+import { FLOWS, type App, type Finding } from '../data/apps';
+import { normById } from '../data/norms';
+
+interface Props {
+  app: App;
+  finding: Finding;
+  headingLevel?: 'h3' | 'h4';
+}
+const { app, finding: f, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const caption = (id: string) => app.screens.find((s) => s.id === id)?.caption ?? '';
+---
+
+<article class="finding" id={f.id}>
+  <div class:list={['finding__screens', { 'finding__screens--one': f.screens.length === 1 }]}>
+    {f.screens.map((id) => (
+      <figure>
+        <Phone id={id} alt={`${app.name}: ${caption(id)}`} />
+        <figcaption class="t-body-xs">{caption(id)}</figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="finding__body">
+    <div class="finding__meta">
+      <span class="pill t-body-xs">{FLOWS[f.flow]}</span>
+      {f.norms.map((id) => {
+        const n = normById(id);
+        return <LawTag law={n.law} text={`${n.title} · ${n.ref}`} href={`/norms/${n.id}/`} />;
+      })}
+    </div>
+    <H class="t-h4">{f.title}</H>
+    {f.rule && (
+      <div class="finding__part">
+        <p class="finding__label t-caption">Правило</p>
+        <p class="t-body-s">{f.rule}</p>
+      </div>
+    )}
+    <div class="finding__part">
+      <p class="finding__label t-caption">Что видели</p>
+      <p class="t-body-s">{f.saw}</p>
+    </div>
+    <div class="finding__part">
+      <p class="finding__label t-caption">Что это значит</p>
+      <p class="t-body-s">{f.means}</p>
+    </div>
+  </div>
+</article>

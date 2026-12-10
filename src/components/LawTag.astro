@@ -1,0 +1,18 @@
+---
+/**
+ * Тег закона — единственное цветное в интерфейсе. Цвет закреплён за законом, а не за нормой.
+ * С href — ссылка на страницу нормы.
+ */
+import { LAWS, type LawId } from '../data/norms';
+
+interface Props {
+  law: LawId;
+  text?: string;
+  href?: string;
+  size?: 's' | 'm';
+}
+const { law, text, href, size = 'm' } = Astro.props;
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag class:list={['law-tag', `law-tag--${law}`, `law-tag--${size}`, 't-body-xs']} href={href}>{text ?? LAWS[law].tag}</Tag>

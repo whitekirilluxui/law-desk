@@ -1,0 +1,219 @@
+---
+import Base from '../layouts/Base.astro';
+import Phone from '../components/Phone.astro';
+import LawTag from '../components/LawTag.astro';
+import { NORMS, LAWS } from '../data/norms';
+import { APPS, appNorms } from '../data/apps';
+import { normById } from '../data/norms';
+
+const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(normId));
+---
+
+<Base title="Доска норм — как финансовые приложения выполняют закон в интерфейсе">
+  <main>
+    <section class="hero container">
+      <h1 class="t-h2">Нормы в интерфейсах<br /><span class="muted">Как финансовые приложения показывают требования закона на экранах</span></h1>
+    </section>
+
+    <section class="section container" aria-labelledby="norms-title">
+      <div class="section__head">
+        <h2 class="t-h3" id="norms-title">Нормы</h2>
+        <p class="t-body-s muted">{NORMS.length} норм · {Object.keys(LAWS).length} законов</p>
+      </div>
+      <ul class="norms">
+        {NORMS.map((n) => {
+          const apps = appsFor(n.id);
+          return (
+            <li>
+              <a class="norm-card" href={`/norms/${n.id}/`}>
+                <div class="tags">
+                  <LawTag law={n.law} text={`${LAWS[n.law].tag}, ${n.ref}`} size="s" />
+                </div>
+                <h3 class="t-h5">{n.title}</h3>
+                <p class="t-body-s muted">{n.short}</p>
+                <p class="norm-card__foot t-body-xs muted">
+                  {apps.length ? `Разобрано в ${apps.map((a) => a.name).join(', ')}` : 'Пока без разборов'}
+                </p>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <section class="section container" aria-labelledby="apps-title">
+      <div class="section__head">
+        <h2 class="t-h3" id="apps-title">Приложения</h2>
+        <p class="t-body-s muted">Оплата частями на маркетплейсах</p>
+      </div>
+      <ul class="apps">
+        {APPS.map((a, k) => (
+          <li>
+            <a class="app-card" href={`/apps/${a.id}/`}>
+              <div class="carousel" data-carousel data-offset={k * 400}>
+                <div class="carousel__viewport">
+                  <div class="carousel__track">
+                    {a.screens.slice(0, 6).map((s, i) => (
+                      <div class="carousel__slide">
+                        <Phone id={s.id} alt={`${a.name}: ${s.caption}`} eager={i === 0} width={300} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div class="carousel__dots" aria-label="Экраны">
+                  {a.screens.slice(0, 6).map((s, i) => (
+                    <button class="carousel__dot" type="button" aria-label={`Экран ${i + 1}: ${s.caption}`} />
+                  ))}
+                </div>
+              </div>
+              <div class="app-card__info">
+                <div class="app-card__name">
+                  <img src={a.logo} alt="" width="40" height="40" />
+                  <div>
+                    <h3 class="t-h5">{a.name}</h3>
+                    <p class="t-body-s muted">{a.product} · {a.legal.toLowerCase()}</p>
+                  </div>
+                </div>
+                <p class="t-body-xs muted">Анализ — {a.analysed.toLowerCase()} · скриншоты — {a.shots}</p>
+                <div class="tags">
+                  {appNorms(a).map((id) => {
+                    const n = normById(id);
+                    return <LawTag law={n.law} text={n.title} size="s" />;
+                  })}
+                </div>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/carousel';
+</script>
+
+<style>
+  .hero {
+    padding-block: var(--gap-l) var(--gap-s);
+  }
+  .hero h1 {
+    max-width: 960px;
+  }
+
+  .norms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap-2xs);
+  }
+  .norm-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-3xs);
+    height: 100%;
+    padding: var(--gap-xs);
+    border-radius: var(--radius-24);
+    background: var(--color-surface-secondary);
+    transition: scale 150ms ease-out;
+  }
+  .norm-card h3 {
+    margin-top: var(--space-8);
+  }
+  .norm-card__foot {
+    margin-top: auto;
+    padding-top: var(--gap-2xs);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .norm-card:hover h3 {
+      opacity: 0.6;
+    }
+  }
+  .norm-card h3 {
+    transition: opacity 150ms ease-out;
+  }
+
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap-xs);
+  }
+  .app-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+  }
+  .carousel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gap-2xs);
+    padding: var(--gap-s) var(--gap-xs) var(--gap-xs);
+    border-radius: var(--radius-32);
+    background: var(--color-surface-secondary);
+  }
+  .carousel__viewport {
+    width: min(100%, 260px);
+    overflow: hidden;
+    border-radius: var(--radius-24);
+  }
+  .carousel__track {
+    display: flex;
+    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .carousel__slide {
+    flex: 0 0 100%;
+  }
+  .carousel__dots {
+    display: flex;
+    gap: var(--space-6);
+  }
+  .carousel__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-element-border-2);
+    transition: background-color 150ms ease-out, width 300ms ease-out;
+  }
+  .carousel__dot[aria-current='true'] {
+    width: 20px;
+    background: var(--color-element-primary);
+  }
+  .app-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-3xs);
+  }
+  .app-card__name {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-2xs);
+    margin-bottom: var(--space-4);
+  }
+  .app-card__name img {
+    border-radius: var(--radius-12);
+  }
+  .app-card h3 {
+    transition: opacity 150ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .app-card:hover h3 {
+      opacity: 0.6;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .norms {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .apps {
+      grid-template-columns: 1fr;
+      max-width: 480px;
+    }
+  }
+  @media (max-width: 767px) {
+    .norms {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

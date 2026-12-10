@@ -1,0 +1,44 @@
+---
+/** Хлебные крошки: «Главная / раздел / страница» (стиль — Crumbs со skoup.ru). */
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="crumbs t-button-s" aria-label="Хлебные крошки">
+  <ol>
+    <li><a href="/">Главная</a></li>
+    {items.map((it, i) => (
+      <li aria-current={i === items.length - 1 ? 'page' : undefined}>
+        {it.href ? <a href={it.href}>{it.label}</a> : <span>{it.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-3xs);
+    color: var(--color-text-secondary);
+  }
+  .crumbs li {
+    display: flex;
+    gap: var(--gap-3xs);
+    white-space: nowrap;
+  }
+  .crumbs li + li::before {
+    content: '/';
+  }
+  .crumbs a {
+    color: var(--color-text-primary);
+    transition: color 150ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .crumbs a:hover {
+      color: var(--color-text-secondary);
+    }
+  }
+</style>

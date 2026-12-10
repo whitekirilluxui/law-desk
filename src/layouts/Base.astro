@@ -1,0 +1,43 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/typography.css';
+import '../styles/base.css';
+import '../styles/app.css';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Как финансовые приложения показывают требования закона на экранах.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/manrope-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-mono-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div class="page">
+      <Header />
+      <slot />
+      <footer class="footer container t-body-xs">
+        <p>Справочная информация, не юридическая консультация. Нормы сверены 21.10.2026 — перед использованием сверяйте с первоисточником.</p>
+      </footer>
+    </div>
+    <script>
+      import '../scripts/tabs';
+      import '../scripts/copy';
+    </script>
+  </body>
+</html>
