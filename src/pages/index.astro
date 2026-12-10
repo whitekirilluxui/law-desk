@@ -142,10 +142,18 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
     overflow: hidden;
     transition: opacity 150ms ease-out;
   }
+  /* Логотипы внахлёст, как аватары на skoup.ru: круглые, обводка в цвет карточки */
   .norm-card__apps {
     display: flex;
     align-items: center;
-    gap: var(--space-6);
+  }
+  .norm-card__apps > * + * {
+    margin-left: calc(-1 * var(--space-8));
+  }
+  .norm-card__apps :global(.app-logo) {
+    border-radius: 50%;
+    clip-path: none;
+    box-shadow: 0 0 0 2px var(--color-surface-secondary);
   }
   .norm-card__more {
     display: inline-flex;
@@ -155,6 +163,7 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
     border-radius: var(--radius-full);
     background: var(--color-surface-primary);
     color: var(--color-text-secondary);
+    box-shadow: 0 0 0 2px var(--color-surface-secondary);
   }
   @media (hover: hover) and (pointer: fine) {
     .norm-card:hover h3 {
