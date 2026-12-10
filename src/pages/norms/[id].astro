@@ -8,6 +8,7 @@ import Sketch from '../../components/Sketch.astro';
 import FindingBlock from '../../components/FindingBlock.astro';
 import { NORMS, LAWS, type Norm } from '../../data/norms';
 import { APPS } from '../../data/apps';
+import { JURS } from '../../data/jurisdictions';
 
 export function getStaticPaths() {
   return NORMS.map((norm) => ({ params: { id: norm.id }, props: { norm } }));
@@ -17,7 +18,7 @@ const law = LAWS[norm.law];
 const byApp = APPS.map((app) => ({ app, findings: app.findings.filter((f) => f.norms.includes(norm.id)) })).filter((x) => x.findings.length);
 const STATUS = {
   verified: `Сверено по тексту закона ${norm.checked}`,
-  review: `По официальному обзору, ${norm.checked} — текст закона сверить`,
+  review: `По обзору, ${norm.checked} — текст закона сверить`,
 };
 const command = `get_norm("${norm.id}")`;
 ---
@@ -28,6 +29,7 @@ const command = `get_norm("${norm.id}")`;
       <Crumbs items={[{ label: 'Нормы' }, { label: norm.title }]} />
       <div class="tags">
         <LawTag law={norm.law} text={`${law.tag}, ${norm.ref}`} />
+        <span class="pill t-body-xs">{JURS[law.jur].name}</span>
         <span class="pill t-body-xs">Действует с {norm.since}</span>
       </div>
       <h1 class="t-h2">{norm.title}</h1>

@@ -2,7 +2,8 @@
 import Base from '../layouts/Base.astro';
 import Phone from '../components/Phone.astro';
 import LawTag from '../components/LawTag.astro';
-import { NORMS, LAWS } from '../data/norms';
+import { NORMS, LAWS, normJur } from '../data/norms';
+import { JURS, JUR_IDS } from '../data/jurisdictions';
 import { APPS, appNorms } from '../data/apps';
 
 const plural = (n: number, one: string, few: string, many: string) => {
@@ -17,19 +18,23 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
   <main>
     <section class="hero container">
       <h1 class="t-h2">Нормы в интерфейсах<br /><span class="muted">Как финансовые приложения показывают требования закона на экранах</span></h1>
+      <div class="tabs t-button-s jur-filter" role="group" aria-label="Страна" data-jur-filter>
+        <button type="button" data-jur="all" aria-pressed="true">Все</button>
+        {JUR_IDS.map((j) => <button type="button" data-jur={j} aria-pressed="false">{JURS[j].name}</button>)}
+      </div>
     </section>
 
     <section class="section norms-section" aria-labelledby="norms-title">
       <div class="section__head container">
         <h2 class="t-h3" id="norms-title">Нормы</h2>
-        <p class="t-body-s muted">{NORMS.length} норм · {Object.keys(LAWS).length} законов</p>
+        <p class="t-body-s muted" data-norm-count>{NORMS.length} норм · {Object.keys(LAWS).length} законов</p>
       </div>
       <ul class="norms" data-drag-scroll>
         {NORMS.map((n) => {
           const apps = appsFor(n.id);
           const shown = apps.slice(0, 5);
           return (
-            <li>
+            <li data-jur={normJur(n)} data-law={n.law}>
               <a class="norm-card" href={`/norms/${n.id}/`} title={n.short}>
                 <div class="norm-card__head">
                   <LawTag law={n.law} text={`${LAWS[n.law].tag}, ${n.ref}`} size="s" />
@@ -52,7 +57,7 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
       </div>
       <ul class="apps">
         {APPS.map((a, k) => (
-          <li>
+          <li data-jur={a.jur}>
             <a class="app-card" href={`/apps/${a.id}/`}>
               <div class="carousel" data-carousel data-offset={k * 400}>
                 <div class="carousel__viewport">
@@ -74,7 +79,7 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
                 <img class="app-logo" src={a.logo} alt="" width="48" height="48" />
                 <div class="app-card__text">
                   <h3 class="t-h5">{a.name}</h3>
-                  <p class="t-body-s muted">{a.product} · {a.legal.replace(/ \(.*\)/, '').toLowerCase()}</p>
+                  <p class="t-body-s muted">{a.product} · {((l) => l.charAt(0).toLowerCase() + l.slice(1))(a.legal.replace(/ \(.*\)/, ''))}</p>
                   <p class="t-body-xs muted">{plural(appNorms(a).length, 'норма', 'нормы', 'норм')} · экраны {a.shots.replace(' 2026', '')}, разбор — {a.analysed.toLowerCase()}</p>
                 </div>
               </div>
@@ -89,11 +94,18 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
 <script>
   import '../scripts/carousel';
   import '../scripts/drag-scroll';
+  import '../scripts/jur-filter';
 </script>
 
 <style>
   .hero {
     padding-block: var(--gap-l) var(--gap-s);
+  }
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-s);
   }
   .hero h1 {
     max-width: 960px;

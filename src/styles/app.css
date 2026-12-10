@@ -43,6 +43,8 @@ a.law-tag:focus-visible {
 .law-tag--161 { background: color-mix(in srgb, var(--color-icon-blue) 14%, var(--gray-0)); color: color-mix(in srgb, var(--color-icon-blue) 70%, var(--gray-950)); }
 .law-tag--zozpp { background: color-mix(in srgb, var(--color-icon-purple) 14%, var(--gray-0)); color: color-mix(in srgb, var(--color-icon-purple) 75%, var(--gray-950)); }
 .law-tag--31 { background: color-mix(in srgb, var(--color-icon-yellow) 20%, var(--gray-0)); color: color-mix(in srgb, var(--color-icon-yellow) 60%, var(--gray-950)); }
+.law-tag--mica { background: color-mix(in srgb, var(--color-icon-pink) 14%, var(--gray-0)); color: color-mix(in srgb, var(--color-icon-pink) 75%, var(--gray-950)); }
+.law-tag--tfr { background: color-mix(in srgb, color-mix(in srgb, var(--color-icon-blue) 45%, var(--green-500)) 14%, var(--gray-0)); color: color-mix(in srgb, color-mix(in srgb, var(--color-icon-blue) 45%, var(--green-500)) 70%, var(--gray-950)); }
 
 .tags {
   display: flex;
@@ -72,6 +74,13 @@ a.law-tag:focus-visible {
   border: 1px solid var(--color-element-border-2);
   border-radius: var(--radius-28);
   background: var(--color-surface-secondary);
+}
+.phone--stub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-secondary);
 }
 
 /* Кнопка «Наверх» — Button Secondary с одной иконкой, левый нижний угол, на уровне «Скопировать для MCP» */
@@ -112,7 +121,8 @@ a.law-tag:focus-visible {
   border-radius: var(--radius-full);
   background: var(--color-surface-secondary);
 }
-.tabs [role='tab'] {
+.tabs [role='tab'],
+.tabs [aria-pressed] {
   padding: var(--space-10) var(--gap-2xs);
   border-radius: var(--radius-full);
   color: var(--color-text-secondary);
@@ -120,17 +130,20 @@ a.law-tag:focus-visible {
   transition-duration: 150ms;
   transition-timing-function: ease-out;
 }
-.tabs [role='tab'][aria-selected='true'] {
+.tabs [role='tab'][aria-selected='true'],
+.tabs [aria-pressed='true'] {
   background: var(--color-surface-primary);
   color: var(--color-text-primary);
 }
 @media (hover: hover) and (pointer: fine) {
-  .tabs [role='tab'][aria-selected='false']:hover {
+  .tabs [role='tab'][aria-selected='false']:hover,
+  .tabs [aria-pressed='false']:hover {
     color: var(--color-text-primary);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tabs [role='tab']:active {
+  .tabs [role='tab']:active,
+  .tabs [aria-pressed]:active {
     scale: 0.96;
   }
 }
@@ -208,4 +221,8 @@ a.law-tag:focus-visible {
   border-radius: 34%;
   overflow: hidden;
   clip-path: inset(0.5px round 33%);
+}
+
+[data-jur].is-filtered-out {
+  display: none;
 }

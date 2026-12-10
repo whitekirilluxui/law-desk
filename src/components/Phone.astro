@@ -1,5 +1,11 @@
 ---
-/** Экран приложения: скриншот 720 px в скруглённой рамке без мокапа. */
+/**
+ * Экран приложения: скриншот 720 px в скруглённой рамке без мокапа.
+ * Если файла ещё нет (экраны Tuyo ждут архив), рисуем серую заглушку с номером экрана.
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 interface Props {
   id: string;
   alt: string;
@@ -8,14 +14,23 @@ interface Props {
   class?: string;
 }
 const { id, alt, width = 240, eager = false, class: className } = Astro.props;
+const height = Math.round((width * 1560) / 720);
+const exists = existsSync(join(process.cwd(), 'public', 'screens', `${id}.webp`));
+const num = id.split('-').pop()?.replace(/^0+/, '');
 ---
 
-<img
-  class:list={['phone', className]}
-  src={`/screens/${id}.webp`}
-  alt={alt}
-  width={width}
-  height={Math.round((width * 1560) / 720)}
-  loading={eager ? 'eager' : 'lazy'}
-  decoding="async"
-/>
+{exists ? (
+  <img
+    class:list={['phone', className]}
+    src={`/screens/${id}.webp`}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+) : (
+  <span class:list={['phone', 'phone--stub', className]} role="img" aria-label={alt}>
+    <span class="t-caption">Экран {num}</span>
+  </span>
+)}
