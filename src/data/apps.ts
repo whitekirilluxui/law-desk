@@ -585,7 +585,7 @@ export const APPS: App[] = [
     id: 'tuyo',
     jur: 'eu',
     name: 'Tuyo',
-    logo: '/logos/tuyo.svg',
+    logo: '/logos/tuyo.png',
     product: 'Счета на стейблкоинах',
     creditor: 'Bridge Building S.A., Люксембург',
     legal: 'Криптоуслуги, надзор CSSF',
