@@ -4,12 +4,18 @@ import Phone from '../components/Phone.astro';
 import LawTag from '../components/LawTag.astro';
 import { NORMS, LAWS, normJur } from '../data/norms';
 import { JURS, JUR_IDS } from '../data/jurisdictions';
-import { APPS, appNorms } from '../data/apps';
+import { APPS, appNorms, usedScreens, type App } from '../data/apps';
 
 const plural = (n: number, one: string, few: string, many: string) => {
   const m10 = n % 10, m100 = n % 100;
   const w = m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many;
   return `${n} ${w}`;
+};
+/** Превью на карточке — экраны из анализа, по порядку флоу */
+const preview = (a: App) => {
+  const used = usedScreens(a);
+  const list = a.screens.filter((s) => used.has(s.id));
+  return (list.length >= 6 ? list : a.screens).slice(0, 6);
 };
 const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(normId));
 ---
@@ -62,7 +68,7 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
               <div class="carousel" data-carousel data-offset={k * 400}>
                 <div class="carousel__viewport">
                   <div class="carousel__track">
-                    {a.screens.slice(0, 6).map((s, i) => (
+                    {preview(a).map((s, i) => (
                       <div class="carousel__slide">
                         <Phone id={s.id} alt={`${a.name}: ${s.caption}`} eager={i === 0} width={300} />
                       </div>
@@ -70,7 +76,7 @@ const appsFor = (normId: string) => APPS.filter((a) => appNorms(a).includes(norm
                   </div>
                 </div>
                 <div class="carousel__dots" aria-label="Экраны">
-                  {a.screens.slice(0, 6).map((s, i) => (
+                  {preview(a).map((s, i) => (
                     <button class="carousel__dot" type="button" aria-label={`Экран ${i + 1}: ${s.caption}`} />
                   ))}
                 </div>
