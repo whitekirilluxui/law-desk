@@ -33,24 +33,26 @@ const goodCount = app.findings.filter((f) => f.good).length;
   <main class="container">
     <div class="head">
       <Crumbs items={[{ label: app.name }]} />
-      <span class="pill t-body-xs head__jur">{jur.name}</span>
       <img class="app-logo head__logo" src={app.logo} alt="" width="64" height="64" />
       <h1 class="t-h3">{app.name}</h1>
       <p class="t-body-m muted head__about">{app.about}</p>
+      <p class="t-body-s muted">{jur.name} · {app.screens.length} экранов · {app.findings.length} находок · экраны {app.shots}</p>
     </div>
 
 
+    <div class="overview">
     <section class="focus" aria-label="Главное в анализе">
       <a class="focus__main" href={`#${app.focus.main.finding}`}>
         <p class="t-caption muted">Главный вопрос</p>
         <p class="t-h4">{app.focus.main.title}</p>
-        <p class="t-body-s muted">{app.focus.main.text}</p>
+        <p class="t-body-m muted">{app.focus.main.text}</p>
+        <span class="t-body-s focus__more">К находке →</span>
       </a>
       <div class="focus__quick">
         <p class="t-caption muted">Проще всего поправить</p>
         <ul>
           {app.focus.quick.map((q) => (
-            <li><a class="t-body-s" href={`#${q.finding}`}>{q.text}<Icon name="arrow-down-line" size={16} class="focus__arrow" /></a></li>
+            <li><a class="t-body-m" href={`#${q.finding}`}><span>{q.text}</span><Icon name="arrow-down-line" size={16} class="focus__arrow" /></a></li>
           ))}
         </ul>
       </div>
@@ -121,6 +123,7 @@ const goodCount = app.findings.filter((f) => f.good).length;
 
       </div>
     </details>
+    </div>
 
     <div data-tabs>
       <div class="tabs t-button-s" role="tablist" aria-label="Разделы">
@@ -203,17 +206,22 @@ const goodCount = app.findings.filter((f) => f.good).length;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--gap-3xs);
-    padding-block: var(--gap-s) var(--gap-s);
+    padding-block: var(--gap-s) var(--gap-l);
   }
   .head__logo {
-    margin-block: var(--gap-xs) var(--space-8);
+    margin-block: var(--gap-xs) var(--space-4);
   }
   .head__about {
     max-width: 880px;
   }
 
-  .tech {
+  .overview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
     margin-bottom: var(--gap-l);
+  }
+  .tech {
     border-radius: var(--radius-24);
     background: var(--color-surface-secondary);
   }
@@ -308,15 +316,16 @@ const goodCount = app.findings.filter((f) => f.good).length;
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
-    margin: calc(var(--gap-l) * -1 + var(--gap-2xs)) 0 var(--gap-l);
-    padding: var(--gap-xs);
+    gap: var(--space-12);
+    padding: var(--gap-s);
     border-radius: var(--radius-24);
     background: var(--color-surface-secondary);
   }
   .caveats ol {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    gap: var(--space-12);
+    max-width: 880px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -327,15 +336,14 @@ const goodCount = app.findings.filter((f) => f.good).length;
   .focus {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap-2xs);
-    margin: calc(var(--gap-l) * -1 + var(--gap-2xs)) 0 var(--gap-l);
+    gap: var(--gap-xs);
   }
   .focus__main,
   .focus__quick {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
-    padding: var(--gap-xs);
+    gap: var(--space-12);
+    padding: var(--gap-s);
     border-radius: var(--radius-24);
     background: var(--color-surface-secondary);
   }
@@ -347,24 +355,39 @@ const goodCount = app.findings.filter((f) => f.good).length;
   .focus__main:hover .t-h4 {
     opacity: 0.6;
   }
+  .focus__main .t-h4 {
+    margin-top: var(--space-4);
+  }
+  .focus__more {
+    margin-top: auto;
+    padding-top: var(--space-12);
+  }
   .focus__quick ul {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
     margin: 0;
     padding: 0;
     list-style: none;
   }
+  .focus__quick li + li {
+    border-top: 1px solid var(--color-element-border-2);
+  }
   .focus__quick a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: var(--space-4);
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding-block: var(--space-12);
     color: inherit;
     text-decoration: none;
+  }
+  .focus__quick li:last-child a {
+    padding-bottom: 0;
   }
   .focus__quick :global(.focus__arrow) {
     rotate: -90deg;
     flex: none;
+    color: var(--color-text-secondary);
   }
   .focus__quick a:hover {
     opacity: 0.6;

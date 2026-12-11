@@ -168,7 +168,7 @@ a.law-tag:focus-visible {
 .finding__screens {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 260px));
-  gap: var(--gap-2xs);
+  gap: var(--gap-xs);
   align-content: start;
 }
 .finding__screens--one {
@@ -177,7 +177,8 @@ a.law-tag:focus-visible {
 .finding__screens figure {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-12);
+  margin: 0;
 }
 .finding__screens figcaption {
   color: var(--color-text-secondary);
@@ -187,20 +188,23 @@ a.law-tag:focus-visible {
   flex-direction: column;
   gap: var(--gap-s);
   align-self: start;
+  max-width: 640px;
+}
+.finding__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
 }
 .finding__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-8) var(--gap-2xs);
+  gap: var(--space-8) var(--space-16);
   color: var(--color-text-secondary);
 }
 .finding__flow,
 .finding__norm,
-.finding__good,
-.finding__label,
-.finding__qlabel,
-.finding__ours {
+.finding__good {
   display: inline-flex;
   align-items: center;
   gap: var(--space-6);
@@ -216,27 +220,6 @@ a.law-tag:focus-visible {
 .finding__good {
   color: var(--color-element-success);
 }
-.finding__qlabel {
-  color: var(--color-text-secondary);
-  font-family: var(--typography-family-sans);
-}
-.finding__qlabel a {
-  color: inherit;
-}
-.finding__ours {
-  align-items: flex-start;
-  margin-top: var(--space-4);
-  color: var(--color-text-secondary);
-}
-.finding__ours :global(svg),
-.finding__ours svg {
-  flex: none;
-  margin-top: 2px;
-}
-.finding__ours b {
-  font-weight: inherit;
-  color: var(--color-text-primary);
-}
 .finding__part {
   display: flex;
   flex-direction: column;
@@ -245,10 +228,17 @@ a.law-tag:focus-visible {
 .finding__label {
   color: var(--color-text-secondary);
 }
-.finding__fix {
-  padding: var(--gap-2xs) var(--gap-xs);
-  border-radius: var(--radius-24);
-  background: var(--color-surface-secondary);
+.finding__label a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.finding__label a:hover {
+  opacity: 0.6;
+}
+.finding__ours {
+  margin-top: var(--space-4);
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 767px) {
@@ -419,16 +409,14 @@ html.is-locked {
   }
 }
 
-/* ── Цитата закона: отдельный стиль, чтобы не путать с нашим текстом ── */
+/* ── Текст закона: отдельный стиль — линия слева, без фона ── */
 .law-quote {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
   margin: 0;
-  padding: var(--gap-2xs) var(--gap-xs);
-  border-left: 2px solid var(--gray-950);
-  background: var(--color-surface-secondary);
-  border-radius: 0 var(--radius-16) var(--radius-16) 0;
+  padding-left: var(--space-16);
+  border-left: 2px solid var(--color-element-border-2);
 }
 .law-quote p {
   margin: 0;

@@ -13,20 +13,20 @@ const { pairs } = Astro.props;
 <ol class="pairs">
   {pairs.map((p) => (
     <li class="pair">
-      <h3 class="t-h5">{p.title}</h3>
+      <h3 class="t-body-l">{p.title}</h3>
       <div class="pair__row">
-        <Icon name="check-circle" size={28} class="pair__icon pair__icon--good" />
+        <Icon name="check-circle" size={20} class="pair__icon pair__icon--good" />
         <div>
-          <p class="t-button-l">Как надо</p>
-          <p class="t-body-m muted">{p.good}</p>
+          <p class="t-caption muted">Как надо</p>
+          <p class="t-body-s">{p.good}</p>
           {p.sketch && <Sketch name={`${p.sketch}-good`} />}
         </div>
       </div>
       <div class="pair__row">
         <span class="pair__icon pair__icon--bad" aria-hidden="true">!</span>
         <div>
-          <p class="t-button-l">Как не надо</p>
-          <p class="t-body-m muted">{p.bad}</p>
+          <p class="t-caption muted">Как не надо</p>
+          <p class="t-body-s">{p.bad}</p>
           {p.sketch && <Sketch name={`${p.sketch}-bad`} />}
         </div>
       </div>
@@ -46,15 +46,15 @@ const { pairs } = Astro.props;
   .pair {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-xs);
+    gap: var(--space-20);
     padding: var(--gap-s);
     border-radius: var(--radius-24);
     background: var(--color-surface-secondary);
   }
   .pair__row {
     display: grid;
-    grid-template-columns: 28px 1fr;
-    gap: var(--gap-2xs);
+    grid-template-columns: 20px 1fr;
+    gap: var(--space-12);
   }
   .pair__row > div {
     display: flex;
@@ -67,18 +67,17 @@ const { pairs } = Astro.props;
   }
   .pair :global(.pair__icon--good) {
     color: var(--color-element-success);
-    margin-top: -2px;
   }
   .pair__icon--bad {
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
-    margin: -1px 1px 0;
-    border: 2px dashed var(--red-400);
+    width: 18px;
+    height: 18px;
+    margin: 1px;
+    border: 1.5px dashed var(--red-400);
     border-radius: 50%;
     color: var(--red-400);
-    font: 700 14px/1 var(--typography-family-sans);
+    font: 700 11px/1 var(--typography-family-sans);
   }
   @media (max-width: 1023px) {
     .pairs {

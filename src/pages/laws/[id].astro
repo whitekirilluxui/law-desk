@@ -63,6 +63,7 @@ const command = `get_law("${id}")`;
           <div><dt class="t-caption muted">Хороших примеров</dt><dd class="t-h3">{good.length}</dd></div>
         </dl>
 
+        <div class="block">
         <h2 class="t-h4">Кто что показывает</h2>
         <div class="table-wrap">
           <table class="grid t-body-s">
@@ -107,9 +108,10 @@ const command = `get_law("${id}")`;
         {st.apps.length < 5 && (
           <p class="t-body-xs muted">По закону пока {st.apps.length === 1 ? 'одно приложение' : `${st.apps.length} приложения`}. Сводка станет полнее, когда разборов будет больше.</p>
         )}
+        </div>
 
         {good.length > 0 && (
-          <>
+          <div class="block">
             <h2 class="t-h4">Хорошие примеры</h2>
             <ul class="good">
               {good.map(({ app, f }) => {
@@ -128,7 +130,7 @@ const command = `get_law("${id}")`;
                 );
               })}
             </ul>
-          </>
+          </div>
         )}
       </section>
 
@@ -148,7 +150,7 @@ const command = `get_law("${id}")`;
       </section>
 
       <section id="panel-norms" role="tabpanel" aria-labelledby="tab-norms" class="panel" hidden>
-        <p class="t-body-s muted interp-note">Как мы читаем закон для интерфейса. Цитаты — из текста закона, примеры обезличенные.</p>
+        <p class="t-body-s muted interp-note">Как мы читаем закон для интерфейса. Текст закона — пересказ статьи, примеры обезличенные.</p>
         {norms.map((n) => (
           <article class="norm" id={`norm-${n.id}`}>
             <div class="norm__head">
@@ -156,9 +158,13 @@ const command = `get_law("${id}")`;
               <h2 class="t-h4"><a href={`/norms/${n.id}/`}>{n.title}</a></h2>
               <p class="t-body-m muted">{n.short}</p>
             </div>
-            <blockquote class="law-quote t-body-s">
-              {n.says.map((p) => <p>{p}</p>)}
-            </blockquote>
+            <div class="norm__law">
+              <p class="t-caption muted">Что говорит закон</p>
+              <blockquote class="law-quote t-body-s">
+                {n.says.map((p) => <p>{p}</p>)}
+              </blockquote>
+              {n.ours && <p class="t-body-xs muted">Наш вывод, не текст закона. {n.ours}</p>}
+            </div>
             <Pairs pairs={n.pairs} />
           </article>
         ))}
@@ -187,10 +193,15 @@ const command = `get_law("${id}")`;
   .tabs {
     margin-bottom: var(--gap-s);
   }
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
   .panel {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-s);
+    gap: var(--gap-l);
     padding-bottom: var(--gap-l);
   }
   .panel[hidden] {
@@ -212,7 +223,6 @@ const command = `get_law("${id}")`;
   }
   .table-wrap {
     overflow-x: auto;
-    margin-top: calc(var(--gap-xs) * -1);
   }
   .grid {
     width: 100%;
@@ -262,7 +272,7 @@ const command = `get_law("${id}")`;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap-2xs);
-    margin: calc(var(--gap-xs) * -1) 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -315,7 +325,7 @@ const command = `get_law("${id}")`;
   .norm {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-xs);
+    gap: var(--gap-s);
     padding-top: var(--gap-s);
     border-top: 1px solid var(--color-element-border-2);
   }
@@ -333,7 +343,10 @@ const command = `get_law("${id}")`;
   .norm__head a:hover {
     opacity: 0.6;
   }
-  .norm .law-quote {
+  .norm__law {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
     max-width: 880px;
   }
   @media (max-width: 767px) {

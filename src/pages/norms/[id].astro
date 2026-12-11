@@ -51,9 +51,10 @@ const command = `get_norm("${norm.id}")`;
 
         <div class="law">
           <h2 class="t-h4">Что говорит закон</h2>
-          <div class="prose t-body-m">
+          <blockquote class="law-quote t-body-m">
             {norm.says.map((p) => <p>{p}</p>)}
-          </div>
+          </blockquote>
+          {norm.ours && <p class="t-body-s muted">Наш вывод, не текст закона. {norm.ours}</p>}
         </div>
       </section>
 
