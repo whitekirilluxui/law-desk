@@ -1,0 +1,48 @@
+---
+/**
+ * Метки находки: важность (три полоски, заполнено 1–3) и сложность правки.
+ * Серые пилюли: цветными на сайте остаются только теги законов.
+ */
+import { IMPACT, EFFORT, type Impact, type Effort } from '../data/apps';
+
+interface Props {
+  impact?: Impact;
+  effort?: Effort;
+}
+const { impact, effort } = Astro.props;
+---
+
+{impact && (
+  <span class="lvl t-body-xs" title={`Важность для клиента: ${IMPACT[impact].label.toLowerCase()}`}>
+    <svg class="lvl__bars" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <rect x={i * 4.5} y={8 - i * 3.5} width="3" height={4 + i * 3.5} rx="1" opacity={i < IMPACT[impact].level ? 1 : 0.25} />
+      ))}
+    </svg>
+    Важность: {IMPACT[impact].label.toLowerCase()}
+  </span>
+)}
+{effort && (
+  <span class="lvl t-body-xs" title="Сколько займёт правка">
+    Правка: {EFFORT[effort].toLowerCase()}
+  </span>
+)}
+
+<style>
+  .lvl {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-2) var(--space-8);
+    border-radius: var(--radius-full);
+    background: var(--color-surface-secondary);
+    color: var(--color-text-secondary);
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-family: var(--typography-family-sans);
+    white-space: nowrap;
+  }
+  .lvl__bars {
+    fill: currentColor;
+  }
+</style>

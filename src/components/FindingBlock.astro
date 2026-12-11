@@ -7,6 +7,7 @@
 import Phone from './Phone.astro';
 import LawTag from './LawTag.astro';
 import Icon from './Icon.astro';
+import Level from './Level.astro';
 import { FLOWS, FLOW_INFO, type App, type Finding } from '../data/apps';
 import { normById, LAWS } from '../data/norms';
 import { runLabel } from '../data/queries';
@@ -69,14 +70,14 @@ const rule = f.rule && norms.length === 1 ? f.rule.replace(` (${norms[0].ref.rep
     )}
 
     <div class="finding__part">
-      <p class="finding__label t-caption">Что это значит</p>
+      <p class="finding__label t-caption">Что это значит{f.impact && <Level impact={f.impact} />}</p>
       <p class="t-body-s">{f.means}</p>
       {ours && <p class="finding__ours t-body-xs">Наш вывод, не текст закона. {ours}</p>}
     </div>
 
     {f.fix && (
       <div class="finding__part">
-        <p class="finding__label t-caption">Как поправить</p>
+        <p class="finding__label t-caption">Как поправить{f.effort && <Level effort={f.effort} />}</p>
         <p class="t-body-s">{f.fix}</p>
       </div>
     )}

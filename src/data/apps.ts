@@ -67,7 +67,20 @@ export interface Finding {
   fix?: string;
   /** Хороший пример: так стоит делать */
   good?: boolean;
+  /** Насколько важна находка для клиента — только у находок с правкой */
+  impact?: Impact;
+  /** Сколько стоит правка: текст на экране — часы, новый шаг — дни, модель продукта — проект */
+  effort?: Effort;
 }
+
+export type Impact = 'high' | 'medium' | 'low';
+export type Effort = 'hours' | 'days' | 'project';
+export const IMPACT: Record<Impact, { label: string; level: number }> = {
+  high: { label: 'Высокая', level: 3 },
+  medium: { label: 'Средняя', level: 2 },
+  low: { label: 'Низкая', level: 1 },
+};
+export const EFFORT: Record<Effort, string> = { hours: 'Часы', days: 'Дни', project: 'Проект' };
 
 export type Mark = 'yes' | 'no' | 'unknown';
 
@@ -182,6 +195,8 @@ export const APPS: App[] = [
     findings: [
       {
         id: 'oz-no-overpay',
+        impact: 'high',
+        effort: 'hours',
         title: '«Без переплат» под ценой — и скидка за свой заём',
         flow: 'entry',
         norms: ['installment-service', 'single-price'],
@@ -193,6 +208,8 @@ export const APPS: App[] = [
       },
       {
         id: 'oz-term',
+        impact: 'medium',
+        effort: 'hours',
         title: 'Срок до 24 месяцев, переплата — «доплата»',
         flow: 'entry',
         norms: ['installment-service'],
@@ -204,6 +221,8 @@ export const APPS: App[] = [
       },
       {
         id: 'oz-limit-amount',
+        impact: 'medium',
+        effort: 'hours',
         title: 'Сумму лимита вводят сами, о паузе на экране нет',
         flow: 'limit',
         norms: ['cooling-off'],
@@ -216,6 +235,8 @@ export const APPS: App[] = [
       },
       {
         id: 'oz-credit-report',
+        impact: 'high',
+        effort: 'days',
         title: 'Согласие на кредитный отчёт — строка под кнопкой',
         flow: 'limit',
         norms: ['credit-report', 'pd-consent'],
@@ -258,6 +279,8 @@ export const APPS: App[] = [
       },
       {
         id: 'oz-contract',
+        impact: 'medium',
+        effort: 'days',
         title: 'Договор — ссылка в строке под кнопкой',
         flow: 'limit',
         norms: ['individual-terms', 'psk-frame'],
@@ -279,6 +302,8 @@ export const APPS: App[] = [
       },
       {
         id: 'oz-self-ban',
+        impact: 'medium',
+        effort: 'hours',
         title: 'Самозапрет не закрыл открытый лимит',
         flow: 'transfer',
         norms: ['self-ban'],
@@ -345,6 +370,8 @@ export const APPS: App[] = [
     findings: [
       {
         id: 'wb-entry',
+        impact: 'high',
+        effort: 'hours',
         title: 'Платёж под ценой и скидка за кошелёк',
         flow: 'entry',
         norms: ['installment-service', 'single-price'],
@@ -379,6 +406,8 @@ export const APPS: App[] = [
       },
       {
         id: 'wb-consents',
+        impact: 'high',
+        effort: 'hours',
         title: 'Согласия — отдельными галочками, отмеченными заранее',
         flow: 'limit',
         norms: ['pd-consent', 'credit-report'],
@@ -422,6 +451,8 @@ export const APPS: App[] = [
       },
       {
         id: 'wb-waiting',
+        impact: 'low',
+        effort: 'days',
         title: 'Пока ждёшь решения — «Считаем нули…»',
         flow: 'limit',
         norms: [],
@@ -501,6 +532,8 @@ export const APPS: App[] = [
     findings: [
       {
         id: 'ym-entry',
+        impact: 'high',
+        effort: 'hours',
         title: 'Превью графика под ценой и скидка за карту Пэй',
         flow: 'entry',
         norms: ['installment-service', 'single-price'],
@@ -522,6 +555,8 @@ export const APPS: App[] = [
       },
       {
         id: 'ym-consents',
+        impact: 'high',
+        effort: 'hours',
         title: 'Согласия отмечены заранее',
         flow: 'limit',
         norms: ['pd-consent'],
@@ -555,6 +590,8 @@ export const APPS: App[] = [
       },
       {
         id: 'ym-contract',
+        impact: 'low',
+        effort: 'hours',
         title: 'Договор — по ссылке в ответах на вопросы',
         flow: 'limit',
         norms: ['individual-terms', 'psk-frame'],
@@ -566,6 +603,8 @@ export const APPS: App[] = [
       },
       {
         id: 'ym-limit-grew',
+        impact: 'medium',
+        effort: 'days',
         title: 'Лимит вырос сам',
         flow: 'purchase',
         norms: ['individual-terms', 'debt-load'],
@@ -588,6 +627,8 @@ export const APPS: App[] = [
       },
       {
         id: 'ym-grace',
+        impact: 'high',
+        effort: 'days',
         title: '«Без переплаты» — это льготный период',
         flow: 'purchase',
         norms: ['individual-terms'],
@@ -879,6 +920,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-fee',
+        impact: 'low',
+        effort: 'days',
         title: '«Комиссия Tuyo: бесплатно» — отдельной строкой',
         flow: 'buy',
         norms: ['mica-price'],
@@ -901,6 +944,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-provider',
+        impact: 'medium',
+        effort: 'hours',
         title: 'Провайдер нигде не назван',
         flow: 'home',
         norms: ['mica-provider'],
@@ -913,6 +958,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-no-risk',
+        impact: 'high',
+        effort: 'days',
         title: 'До первой покупки — ни слова о риске',
         flow: 'onboarding',
         norms: ['mica-risk'],
@@ -925,6 +972,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-white-paper',
+        impact: 'medium',
+        effort: 'hours',
         title: 'Ссылки на white paper нет',
         flow: 'asset',
         norms: ['mica-white-paper'],
@@ -936,6 +985,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-memecoin',
+        impact: 'high',
+        effort: 'days',
         title: 'Мемкоин покупают так же, как эфир',
         flow: 'buy',
         norms: ['mica-risk'],
@@ -948,6 +999,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-two-prices',
+        impact: 'medium',
+        effort: 'days',
         title: 'Два соседних экрана — две цены, разница в 14 раз',
         flow: 'buy',
         norms: ['mica-price'],
@@ -960,6 +1013,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-estimate',
+        impact: 'medium',
+        effort: 'project',
         title: 'Цена на подтверждении — оценка, а не обещание',
         flow: 'buy',
         norms: ['mica-execution'],
@@ -971,6 +1026,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-yield-promise',
+        impact: 'high',
+        effort: 'hours',
         title: 'Доход на 10 лет вперёд, оговорки — на другом экране',
         flow: 'earn',
         norms: ['mica-fair-info'],
@@ -983,6 +1040,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-interest',
+        impact: 'high',
+        effort: 'project',
         title: 'Проценты на стейблкоины так и называются — «проценты»',
         flow: 'earn',
         norms: ['mica-emt-interest'],
@@ -994,6 +1053,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-withdrawal',
+        impact: 'high',
+        effort: 'days',
         title: 'Вывод на внешний кошелёк: кому деньги — не спрашивают',
         flow: 'send',
         norms: ['tfr-recipient'],
@@ -1005,6 +1066,8 @@ export const APPS: App[] = [
       },
       {
         id: 'tu-complaints',
+        impact: 'medium',
+        effort: 'hours',
         title: 'В чате поддержки 11 тем, жалобы среди них нет',
         flow: 'support',
         norms: ['mica-complaints'],

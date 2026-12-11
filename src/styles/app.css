@@ -226,6 +226,10 @@ a.law-tag:focus-visible {
   gap: var(--space-8);
 }
 .finding__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
   color: var(--color-text-secondary);
 }
 .finding__label a {

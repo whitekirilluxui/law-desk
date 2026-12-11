@@ -5,6 +5,7 @@ import Phone from '../../components/Phone.astro';
 import Icon from '../../components/Icon.astro';
 import Button from '../../components/Button.astro';
 import FindingBlock from '../../components/FindingBlock.astro';
+import Level from '../../components/Level.astro';
 import { JURS } from '../../data/jurisdictions';
 import { APPS, CHECKS, FLOWS, FLOW_INFO, appFlows, appNorms, usedScreens, countChecks, type App } from '../../data/apps';
 import { runLabel } from '../../data/queries';
@@ -27,6 +28,11 @@ const hasRuns = app.screens.some((s) => s.run !== undefined);
 const firstOf = (fl: string) => app.findings.find((f) => f.flow === fl)?.id;
 const findingFlows = flows.filter((fl) => firstOf(fl));
 const goodCount = app.findings.filter((f) => f.good).length;
+const byId = (id: string) => app.findings.find((f) => f.id === id);
+const RANK = { hours: 0, days: 1, project: 2 } as const;
+// «Что исправить первым»: сначала то, что правится за часы
+const quick = [...app.focus.quick].sort((a, b) => RANK[byId(a.finding)?.effort ?? 'project'] - RANK[byId(b.finding)?.effort ?? 'project']);
+const main = byId(app.focus.main.finding);
 ---
 
 <Base title={`${app.name} — ${app.product}: анализ по нормам`}>
@@ -43,16 +49,24 @@ const goodCount = app.findings.filter((f) => f.good).length;
     <div class="overview">
     <section class="focus" aria-label="Главное в анализе">
       <a class="focus__main" href={`#${app.focus.main.finding}`}>
-        <p class="t-caption muted">Главный вопрос</p>
+        <p class="t-caption muted focus__label">Главный вопрос<Level impact={main?.impact} effort={main?.effort} /></p>
         <p class="t-h4">{app.focus.main.title}</p>
         <p class="t-body-m muted">{app.focus.main.text}</p>
         <span class="t-body-s focus__more">К находке →</span>
       </a>
       <div class="focus__quick">
-        <p class="t-caption muted">Проще всего поправить</p>
+        <p class="t-caption muted">Что исправить первым</p>
         <ul>
-          {app.focus.quick.map((q) => (
-            <li><a class="t-body-m" href={`#${q.finding}`}><span>{q.text}</span><Icon name="arrow-down-line" size={16} class="focus__arrow" /></a></li>
+          {quick.map((q) => (
+            <li>
+              <a class="t-body-m" href={`#${q.finding}`}>
+                <span>{q.text}</span>
+                <span class="focus__end">
+                  <Level effort={byId(q.finding)?.effort} />
+                  <Icon name="arrow-down-line" size={16} class="focus__arrow" />
+                </span>
+              </a>
+            </li>
           ))}
         </ul>
       </div>
@@ -357,6 +371,18 @@ const goodCount = app.findings.filter((f) => f.good).length;
   }
   .focus__main .t-h4 {
     margin-top: var(--space-4);
+  }
+  .focus__label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-12);
+  }
+  .focus__end {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-12);
+    flex: none;
   }
   .focus__more {
     margin-top: auto;
