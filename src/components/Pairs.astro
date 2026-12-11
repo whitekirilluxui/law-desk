@@ -1,0 +1,88 @@
+---
+/** Пары «Как надо / Как не надо» для нормы, со схемами, если есть. */
+import Icon from './Icon.astro';
+import Sketch from './Sketch.astro';
+import type { Norm } from '../data/norms';
+
+interface Props {
+  pairs: Norm['pairs'];
+}
+const { pairs } = Astro.props;
+---
+
+<ol class="pairs">
+  {pairs.map((p) => (
+    <li class="pair">
+      <h3 class="t-h5">{p.title}</h3>
+      <div class="pair__row">
+        <Icon name="check-circle" size={28} class="pair__icon pair__icon--good" />
+        <div>
+          <p class="t-button-l">Как надо</p>
+          <p class="t-body-m muted">{p.good}</p>
+          {p.sketch && <Sketch name={`${p.sketch}-good`} />}
+        </div>
+      </div>
+      <div class="pair__row">
+        <span class="pair__icon pair__icon--bad" aria-hidden="true">!</span>
+        <div>
+          <p class="t-button-l">Как не надо</p>
+          <p class="t-body-m muted">{p.bad}</p>
+          {p.sketch && <Sketch name={`${p.sketch}-bad`} />}
+        </div>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pair {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    padding: var(--gap-s);
+    border-radius: var(--radius-24);
+    background: var(--color-surface-secondary);
+  }
+  .pair__row {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: var(--gap-2xs);
+  }
+  .pair__row > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+  .pair__row :global(.sk) {
+    margin-top: var(--space-6);
+  }
+  .pair :global(.pair__icon--good) {
+    color: var(--color-element-success);
+    margin-top: -2px;
+  }
+  .pair__icon--bad {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin: -1px 1px 0;
+    border: 2px dashed var(--red-400);
+    border-radius: 50%;
+    color: var(--red-400);
+    font: 700 14px/1 var(--typography-family-sans);
+  }
+  @media (max-width: 1023px) {
+    .pairs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

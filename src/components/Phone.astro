@@ -12,8 +12,12 @@ interface Props {
   width?: number;
   eager?: boolean;
   class?: string;
+  /** Подпись и строка «дата · версия» для просмотра на весь экран; без zoom картинка не открывается */
+  caption?: string;
+  meta?: string;
+  zoom?: boolean;
 }
-const { id, alt, width = 240, eager = false, class: className } = Astro.props;
+const { id, alt, width = 240, eager = false, class: className, caption, meta, zoom = false } = Astro.props;
 const height = Math.round((width * 1560) / 720);
 const exists = existsSync(join(process.cwd(), 'public', 'screens', `${id}.webp`));
 const num = id.split('-').pop()?.replace(/^0+/, '');
@@ -28,6 +32,11 @@ const num = id.split('-').pop()?.replace(/^0+/, '');
     height={height}
     loading={eager ? 'eager' : 'lazy'}
     decoding="async"
+    data-zoom={zoom ? '' : undefined}
+    data-caption={zoom ? (caption ?? alt) : undefined}
+    data-meta={zoom ? meta : undefined}
+    tabindex={zoom ? 0 : undefined}
+    role={zoom ? 'button' : undefined}
   />
 ) : (
   <span class:list={['phone', 'phone--stub', className]} role="img" aria-label={alt}>

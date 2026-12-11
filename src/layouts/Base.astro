@@ -6,12 +6,13 @@ import '../styles/base.css';
 import '../styles/app.css';
 import Header from '../components/Header.astro';
 import Button from '../components/Button.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title: string;
   description?: string;
 }
-const { title, description = 'Как финансовые приложения показывают требования закона на экранах.' } = Astro.props;
+const { title, description = 'Module Lab — экраны финтех-приложений с разбором по законам.' } = Astro.props;
 ---
 
 <!doctype html>
@@ -32,9 +33,7 @@ const { title, description = 'Как финансовые приложения �
     <div class="page">
       <Header />
       <slot />
-      <footer class="footer container t-body-xs">
-        <p>Справочная информация, не юридическая консультация. Нормы РФ сверены 21.10.2026, нормы ЕС — по обзору на 10.12.2026. Перед использованием сверяйте с первоисточником.</p>
-      </footer>
+      <Footer />
       <Button variant="secondary" class="to-top" label="Наверх" iconLeft="arrow-down-line" />
     </div>
     <script>
@@ -42,6 +41,7 @@ const { title, description = 'Как финансовые приложения �
       import '../scripts/copy';
       import '../scripts/to-top';
       import '../scripts/scrollbar';
+      import '../scripts/lightbox';
     </script>
   </body>
 </html>

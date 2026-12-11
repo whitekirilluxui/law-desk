@@ -1,0 +1,128 @@
+---
+/** Сценарий: один флоу во всех приложениях — экраны по порядку, чтобы сравнить. */
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Phone from '../../components/Phone.astro';
+import Icon from '../../components/Icon.astro';
+import { FLOW_INFO, usedScreens, type FlowId } from '../../data/apps';
+import { JURS } from '../../data/jurisdictions';
+import { SCENARIOS, screensOf, runLabel } from '../../data/queries';
+
+export function getStaticPaths() {
+  return SCENARIOS.map((s) => ({ params: { id: s.id } }));
+}
+const sc = SCENARIOS.find((s) => s.id === (Astro.params.id as FlowId))!;
+const info = FLOW_INFO[sc.id];
+---
+
+<Base title={`${sc.title} — сценарий · Module Lab`} description={info.about}>
+  <main class="container">
+    <header class="sc-head">
+      <Crumbs items={[{ label: 'Сценарии', href: '/#scenarios' }, { label: sc.title }]} />
+      <span class="pill t-body-xs">{JURS[sc.jur].name}</span>
+      <h1 class="t-h2 sc-head__title"><Icon name={info.icon as any} size={40} />{sc.title}</h1>
+      <p class="t-body-l muted">{info.about}</p>
+      <p class="t-body-s muted">{sc.apps.length} {sc.apps.length === 1 ? 'приложение' : 'приложения'} · {sc.screens} экранов. Точка — экран попал в разбор.</p>
+    </header>
+
+    {sc.apps.map((app) => {
+      const used = usedScreens(app);
+      const list = screensOf(app, sc.id);
+      return (
+        <section class="sc-app" aria-labelledby={`h-${app.id}`}>
+          <div class="sc-app__head">
+            <img class="app-logo" src={app.logo} alt="" width="40" height="40" />
+            <div>
+              <h2 class="t-h5" id={`h-${app.id}`}><a href={`/apps/${app.id}/`}>{app.name}</a></h2>
+              <p class="t-body-xs muted">{app.product} · экраны {app.shots}</p>
+            </div>
+          </div>
+          <ol class="sc-row" data-drag-scroll>
+            {list.map((s, i) => (
+              <li class="sc-shot">
+                <Phone id={s.id} alt={`${app.name}: ${s.caption}`} width={220} zoom caption={`${app.name}: ${s.caption}`} meta={runLabel(app, s.run)} />
+                <p class="t-body-xs sc-shot__cap">
+                  <span class="muted">{i + 1}</span>
+                  {s.caption}
+                  {used.has(s.id) && <span class="dot" title="Экран в разборе" />}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    })}
+  </main>
+</Base>
+
+<script>
+  import '../../scripts/drag-scroll';
+</script>
+
+<style>
+  .sc-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-2xs);
+    padding-block: var(--gap-s) var(--gap-l);
+    border-bottom: 1px solid var(--color-element-border-2);
+  }
+  .sc-head__title {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-2xs);
+  }
+  .sc-app {
+    padding-block: var(--gap-l) 0;
+  }
+  .sc-app__head {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-2xs);
+    margin-bottom: var(--gap-xs);
+  }
+  .sc-app__head a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .sc-app__head a:hover {
+    opacity: 0.6;
+  }
+  .sc-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 220px;
+    gap: var(--gap-2xs);
+    margin: 0 calc(var(--container-pad) * -1);
+    padding: 0 var(--container-pad) var(--space-8);
+    overflow-x: auto;
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .sc-row::-webkit-scrollbar {
+    display: none;
+  }
+  .sc-shot {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .sc-shot :global(.phone) {
+    width: 220px;
+  }
+  .sc-shot__cap {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+  }
+  .dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    margin-left: var(--space-4);
+    border-radius: 50%;
+    background: var(--green-500);
+    translate: 0 -2px;
+  }
+</style>

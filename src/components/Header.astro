@@ -1,9 +1,15 @@
 ---
-/** Верхняя полоса: название сервиса слева, MCP справа. */
+/** Верхняя полоса: Module Lab слева, разделы и пометка прототипа справа. */
 ---
 
 <header class="topbar container">
-  <a class="topbar__brand t-button-l" href="/">Доска норм</a>
+  <a class="topbar__brand t-button-l" href="/">Module Lab</a>
+  <nav class="topbar__nav t-body-s" aria-label="Разделы">
+    <a href="/#laws">Законы</a>
+    <a href="/#scenarios">Сценарии</a>
+    <a href="/#apps">Приложения</a>
+    <a href="/#method">Методика</a>
+  </nav>
   <span class="topbar__note t-caption">Прототип · РФ и ЕС</span>
 </header>
 
@@ -11,19 +17,35 @@
   .topbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--gap-xs);
+    gap: var(--gap-s);
     padding-block: var(--gap-xs);
   }
-  .topbar__brand {
+  .topbar__nav {
+    display: flex;
+    gap: var(--gap-xs);
+    margin-left: auto;
+  }
+  .topbar__brand,
+  .topbar__nav a {
+    color: inherit;
+    text-decoration: none;
     transition: opacity 150ms ease-out;
   }
   @media (hover: hover) and (pointer: fine) {
-    .topbar__brand:hover {
+    .topbar__brand:hover,
+    .topbar__nav a:hover {
       opacity: 0.6;
     }
   }
   .topbar__note {
     color: var(--color-text-secondary);
+  }
+  @media (max-width: 767px) {
+    .topbar__nav {
+      display: none;
+    }
+    .topbar__note {
+      margin-left: auto;
+    }
   }
 </style>

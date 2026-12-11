@@ -117,12 +117,20 @@ a.law-tag:focus-visible {
 .tabs {
   display: inline-flex;
   gap: var(--space-4);
+  max-width: 100%;
   padding: var(--space-4);
   border-radius: var(--radius-full);
   background: var(--color-surface-secondary);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 .tabs [role='tab'],
 .tabs [aria-pressed] {
+  flex: none;
+  white-space: nowrap;
   padding: var(--space-10) var(--gap-2xs);
   border-radius: var(--radius-full);
   color: var(--color-text-secondary);
@@ -150,6 +158,7 @@ a.law-tag:focus-visible {
 
 /* ── Блок анализа: экраны слева, текст справа ── */
 .finding {
+  scroll-margin-top: 88px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--gap-l);
@@ -182,7 +191,51 @@ a.law-tag:focus-visible {
 .finding__meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--gap-2xs);
+  color: var(--color-text-secondary);
+}
+.finding__flow,
+.finding__norm,
+.finding__good,
+.finding__label,
+.finding__qlabel,
+.finding__ours {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-6);
+}
+.finding__norm {
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 150ms ease-out;
+}
+.finding__norm:hover {
+  opacity: 0.6;
+}
+.finding__good {
+  color: var(--color-element-success);
+}
+.finding__qlabel {
+  color: var(--color-text-secondary);
+  font-family: var(--typography-family-sans);
+}
+.finding__qlabel a {
+  color: inherit;
+}
+.finding__ours {
+  align-items: flex-start;
+  margin-top: var(--space-4);
+  color: var(--color-text-secondary);
+}
+.finding__ours :global(svg),
+.finding__ours svg {
+  flex: none;
+  margin-top: 2px;
+}
+.finding__ours b {
+  font-weight: inherit;
+  color: var(--color-text-primary);
 }
 .finding__part {
   display: flex;
@@ -276,4 +329,115 @@ html::-webkit-scrollbar {
   .page-scroll__thumb {
     transition: none;
   }
+}
+
+/* ── Экран на весь экран ── */
+img[data-zoom] {
+  cursor: zoom-in;
+}
+html.is-locked {
+  overflow: hidden;
+}
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--gap-xs);
+  padding: var(--gap-s);
+  background: color-mix(in srgb, var(--gray-950) 88%, transparent);
+  color: var(--gray-0);
+}
+.lightbox[hidden] {
+  display: none;
+}
+.lightbox__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-2xs);
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+}
+.lightbox__img {
+  flex: 1;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 28px;
+}
+.lightbox__cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: var(--space-4) var(--gap-2xs);
+  text-align: center;
+}
+.lightbox__meta,
+.lightbox__count {
+  opacity: 0.6;
+}
+.lightbox__close,
+.lightbox__nav {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--gray-0) 12%, transparent);
+  color: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+.lightbox__close {
+  position: absolute;
+  top: var(--gap-s);
+  right: var(--gap-s);
+}
+.lightbox__close:hover,
+.lightbox__nav:hover {
+  opacity: 0.6;
+}
+.lightbox__close:active,
+.lightbox__nav:active {
+  transform: scale(0.96);
+}
+@media (max-width: 767px) {
+  .lightbox {
+    grid-template-columns: 1fr;
+    padding: var(--gap-xs);
+  }
+  .lightbox__nav {
+    display: none;
+  }
+}
+
+/* ── Цитата закона: отдельный стиль, чтобы не путать с нашим текстом ── */
+.law-quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: var(--gap-2xs) var(--gap-xs);
+  border-left: 2px solid var(--gray-950);
+  background: var(--color-surface-secondary);
+  border-radius: 0 var(--radius-16) var(--radius-16) 0;
+}
+.law-quote p {
+  margin: 0;
+}
+
+/* Чуть положительный трекинг основному тексту — не слипается */
+.t-body-xs,
+.t-body-s,
+.t-body-m,
+.t-body-l {
+  letter-spacing: 0.01em;
 }

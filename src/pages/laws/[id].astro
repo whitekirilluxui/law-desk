@@ -1,0 +1,344 @@
+---
+/**
+ * Закон: сводка по приложениям, разборы всех приложений, наша интерпретация норм.
+ */
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import LawTag from '../../components/LawTag.astro';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
+import Phone from '../../components/Phone.astro';
+import Pairs from '../../components/Pairs.astro';
+import FindingBlock from '../../components/FindingBlock.astro';
+import { lawNorms, type LawId } from '../../data/norms';
+import { JURS } from '../../data/jurisdictions';
+import { LAWS, LAWS_IN_USE, lawStats, findingsByLaw, findingsByNorm, runLabel } from '../../data/queries';
+
+export function getStaticPaths() {
+  return LAWS_IN_USE.map((id) => ({ params: { id } }));
+}
+const id = Astro.params.id as LawId;
+const law = LAWS[id];
+const norms = lawNorms(id);
+const st = lawStats(id);
+const good = st.apps.flatMap((app) => findingsByLaw(app, id).filter((f) => f.good).map((f) => ({ app, f })));
+const sources = [...new Map(norms.map((n) => [n.source.url, n.source])).values()];
+const verified = norms.filter((n) => n.status === 'verified').length;
+const checked =
+  verified === norms.length
+    ? `сверены по тексту закона ${norms[0]?.checked}`
+    : verified > 0
+      ? `сверены по тексту закона частично: ${verified} из ${norms.length}, остальные — по обзору`
+      : `по обзору на ${norms[0]?.checked}, текст закона сверить`;
+const command = `get_law("${id}")`;
+---
+
+<Base title={`${law.tag} «${law.name}» · Module Lab`} description={law.about}>
+  <main class="container">
+    <header class="head">
+      <Crumbs items={[{ label: 'Законы', href: '/#laws' }, { label: law.tag }]} />
+      <div class="tags">
+        <LawTag law={id} />
+        <span class="pill t-body-xs">{JURS[law.jur].name}</span>
+      </div>
+      <h1 class="t-h2">{law.name}</h1>
+      <p class="t-body-l muted head__lead">{law.about}</p>
+      <p class="t-body-xs muted head__src">
+        Нормы {checked}. Первоисточник: {sources.map((s, i) => <>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener">{s.label}</a></>)}
+      </p>
+    </header>
+
+    <div data-tabs>
+      <div class="tabs t-button-s" role="tablist" aria-label="Разделы">
+        <button role="tab" id="tab-summary" aria-controls="panel-summary" data-hash="summary" aria-selected="true">Сводка</button>
+        <button role="tab" id="tab-apps" aria-controls="panel-apps" data-hash="apps" aria-selected="false" tabindex="-1">Приложения · {st.apps.length}</button>
+        <button role="tab" id="tab-norms" aria-controls="panel-norms" data-hash="norms" aria-selected="false" tabindex="-1">Наша интерпретация · {norms.length}</button>
+      </div>
+
+      <section id="panel-summary" role="tabpanel" aria-labelledby="tab-summary" class="panel">
+        <dl class="stats">
+          <div><dt class="t-caption muted">Приложений</dt><dd class="t-h3">{st.apps.length}</dd></div>
+          <div><dt class="t-caption muted">Норм</dt><dd class="t-h3">{norms.length}</dd></div>
+          <div><dt class="t-caption muted">Находок</dt><dd class="t-h3">{st.findings}</dd></div>
+          <div><dt class="t-caption muted">Хороших примеров</dt><dd class="t-h3">{good.length}</dd></div>
+        </dl>
+
+        <h2 class="t-h4">Кто что показывает</h2>
+        <div class="table-wrap">
+          <table class="grid t-body-s">
+            <thead>
+              <tr>
+                <th scope="col">Норма</th>
+                {st.apps.map((a) => (
+                  <th scope="col"><span class="th-app"><img class="app-logo" src={a.logo} alt="" width="24" height="24" />{a.name}</span></th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {norms.map((n) => (
+                <tr>
+                  <th scope="row"><a href={`/norms/${n.id}/`}>{n.title}</a><span class="muted"> · {n.ref}</span></th>
+                  {st.apps.map((a) => {
+                    const fs = findingsByNorm(a, n.id);
+                    return (
+                      <td>
+                        {fs.length === 0 ? (
+                          <span class="muted">—</span>
+                        ) : (
+                          <ul class="cell">
+                            {fs.map((f) => (
+                              <li>
+                                <a href={`/apps/${a.id}/#${f.id}`}>
+                                  {f.good && <Icon name="check-circle" size={16} class="cell__good" />}
+                                  {f.title}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {st.apps.length < 5 && (
+          <p class="t-body-xs muted">По закону пока {st.apps.length === 1 ? 'одно приложение' : `${st.apps.length} приложения`}. Сводка станет полнее, когда разборов будет больше.</p>
+        )}
+
+        {good.length > 0 && (
+          <>
+            <h2 class="t-h4">Хорошие примеры</h2>
+            <ul class="good">
+              {good.map(({ app, f }) => {
+                const s = app.screens.find((x) => x.id === f.screens[0]);
+                return (
+                  <li>
+                    <a class="good-card" href={`/apps/${app.id}/#${f.id}`}>
+                      {s && <Phone id={s.id} alt={`${app.name}: ${s.caption}`} width={120} />}
+                      <div>
+                        <p class="t-caption muted good-card__app"><img class="app-logo" src={app.logo} alt="" width="20" height="20" />{app.name}</p>
+                        <h3 class="t-body-m">{f.title}</h3>
+                        <p class="t-body-s muted">{f.means}</p>
+                      </div>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <section id="panel-apps" role="tabpanel" aria-labelledby="tab-apps" class="panel" hidden>
+        {st.apps.map((app) => (
+          <div class="app">
+            <a class="app__head" href={`/apps/${app.id}/`}>
+              <img class="app-logo" src={app.logo} alt="" width="48" height="48" />
+              <div>
+                <h2 class="t-h4">{app.name}</h2>
+                <p class="t-body-s muted">{app.product} · экраны {app.shots}</p>
+              </div>
+            </a>
+            {findingsByLaw(app, id).map((f) => <FindingBlock app={app} finding={f} headingLevel="h3" />)}
+          </div>
+        ))}
+      </section>
+
+      <section id="panel-norms" role="tabpanel" aria-labelledby="tab-norms" class="panel" hidden>
+        <p class="t-body-s muted interp-note">Как мы читаем закон для интерфейса. Цитаты — из текста закона, примеры обезличенные.</p>
+        {norms.map((n) => (
+          <article class="norm" id={`norm-${n.id}`}>
+            <div class="norm__head">
+              <LawTag law={id} text={`${law.tag}, ${n.ref}`} size="s" />
+              <h2 class="t-h4"><a href={`/norms/${n.id}/`}>{n.title}</a></h2>
+              <p class="t-body-m muted">{n.short}</p>
+            </div>
+            <blockquote class="law-quote t-body-s">
+              {n.says.map((p) => <p>{p}</p>)}
+            </blockquote>
+            <Pairs pairs={n.pairs} />
+          </article>
+        ))}
+      </section>
+    </div>
+  </main>
+  <Button class="mcp-fab" data-copy={command}>Скопировать для MCP</Button>
+</Base>
+
+<style>
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    padding-block: var(--gap-s);
+    margin-bottom: var(--gap-s);
+    border-bottom: 1px solid var(--color-element-border-2);
+  }
+  .head__lead {
+    max-width: 880px;
+  }
+  .head__src a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .tabs {
+    margin-bottom: var(--gap-s);
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-s);
+    padding-bottom: var(--gap-l);
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-l);
+    margin: 0;
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-4);
+  }
+  .stats dd {
+    margin: 0;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: calc(var(--gap-xs) * -1);
+  }
+  .grid {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .grid th,
+  .grid td {
+    padding: var(--gap-2xs) var(--gap-2xs) var(--gap-2xs) 0;
+    border-bottom: 1px solid var(--color-element-border-2);
+    text-align: left;
+    vertical-align: top;
+    font-weight: inherit;
+  }
+  .grid thead th {
+    color: var(--color-text-secondary);
+  }
+  .grid tbody th {
+    width: 28%;
+  }
+  .grid a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .grid a:hover {
+    opacity: 0.6;
+  }
+  .th-app {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grid :global(.cell__good) {
+    display: inline;
+    vertical-align: -3px;
+    margin-right: var(--space-4);
+    color: var(--color-element-success);
+  }
+  .good {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-2xs);
+    margin: calc(var(--gap-xs) * -1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .good-card {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: var(--gap-xs);
+    height: 100%;
+    padding: var(--gap-xs);
+    border-radius: var(--radius-24);
+    background: var(--color-surface-secondary);
+    color: inherit;
+    text-decoration: none;
+  }
+  .good-card :global(.phone) {
+    width: 120px;
+    border-radius: 16px;
+  }
+  .good-card > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .good-card__app {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .good-card:hover h3 {
+    opacity: 0.6;
+  }
+  .app {
+    padding-top: var(--gap-xs);
+  }
+  .app__head {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-2xs);
+    margin-bottom: var(--gap-xs);
+    color: inherit;
+    text-decoration: none;
+  }
+  .app__head + :global(.finding) {
+    border-top: 0;
+    padding-top: var(--gap-xs);
+  }
+  .interp-note {
+    max-width: 760px;
+  }
+  .norm {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    padding-top: var(--gap-s);
+    border-top: 1px solid var(--color-element-border-2);
+  }
+  .norm__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+    max-width: 880px;
+  }
+  .norm__head a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .norm__head a:hover {
+    opacity: 0.6;
+  }
+  .norm .law-quote {
+    max-width: 880px;
+  }
+  @media (max-width: 767px) {
+    .good {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

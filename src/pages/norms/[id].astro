@@ -3,8 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import LawTag from '../../components/LawTag.astro';
 import Button from '../../components/Button.astro';
-import Icon from '../../components/Icon.astro';
-import Sketch from '../../components/Sketch.astro';
+import Pairs from '../../components/Pairs.astro';
 import FindingBlock from '../../components/FindingBlock.astro';
 import { NORMS, LAWS, type Norm } from '../../data/norms';
 import { APPS } from '../../data/apps';
@@ -26,7 +25,7 @@ const command = `get_norm("${norm.id}")`;
 <Base title={`${norm.title} — ${law.tag}, ${norm.ref}`}>
   <main class="container">
     <div class="head">
-      <Crumbs items={[{ label: 'Нормы' }, { label: norm.title }]} />
+      <Crumbs items={[{ label: law.tag, href: `/laws/${norm.law}/` }, { label: norm.title }]} />
       <div class="tags">
         <LawTag law={norm.law} text={`${law.tag}, ${norm.ref}`} />
         <span class="pill t-body-xs">{JURS[law.jur].name}</span>
@@ -47,29 +46,7 @@ const command = `get_norm("${norm.id}")`;
 
       <section id="panel-about" role="tabpanel" aria-labelledby="tab-about" class="panel about">
         <h2 class="t-h4">Как это видно в интерфейсе</h2>
-        <ol class="pairs">
-          {norm.pairs.map((p) => (
-            <li class="pair">
-              <h3 class="t-h5">{p.title}</h3>
-              <div class="pair__row">
-                <Icon name="check-circle" size={28} class="pair__icon pair__icon--good" />
-                <div>
-                  <p class="t-button-l">Как надо</p>
-                  <p class="t-body-m muted">{p.good}</p>
-                  {p.sketch && <Sketch name={`${p.sketch}-good`} />}
-                </div>
-              </div>
-              <div class="pair__row">
-                <span class="pair__icon pair__icon--bad" aria-hidden="true">!</span>
-                <div>
-                  <p class="t-button-l">Как не надо</p>
-                  <p class="t-body-m muted">{p.bad}</p>
-                  {p.sketch && <Sketch name={`${p.sketch}-bad`} />}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <Pairs pairs={norm.pairs} />
         <p class="t-body-xs muted note">Примеры обезличенные: это не оценка конкретных приложений. Как сделано у разобранных приложений — во вкладке «Приложения».</p>
 
         <div class="law">
@@ -130,49 +107,6 @@ const command = `get_norm("${norm.id}")`;
     flex-direction: column;
     gap: var(--gap-s);
   }
-  .pairs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap-2xs);
-  }
-  .pair {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-xs);
-    padding: var(--gap-s);
-    border-radius: var(--radius-24);
-    background: var(--color-surface-secondary);
-  }
-  .pair__row {
-    display: grid;
-    grid-template-columns: 28px 1fr;
-    gap: var(--gap-2xs);
-  }
-  .pair__row > div {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-6);
-  }
-  .pair__row :global(.sk) {
-    margin-top: var(--space-6);
-  }
-  .about :global(.pair__icon--good) {
-    color: var(--color-element-success);
-    margin-top: -2px;
-  }
-  /* «Как не надо» — восклицательный знак в пунктирном круге, как в статье про ПП-294 */
-  .pair__icon--bad {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    margin: -1px 1px 0;
-    border: 2px dashed var(--red-400);
-    border-radius: 50%;
-    color: var(--red-400);
-    font: 700 14px/1 var(--typography-family-sans);
-  }
   .note {
     margin-top: calc(-1 * var(--gap-2xs));
   }
@@ -202,10 +136,5 @@ const command = `get_norm("${norm.id}")`;
     align-items: center;
     gap: var(--gap-2xs);
     margin-bottom: var(--gap-xs);
-  }
-  @media (max-width: 1023px) {
-    .pairs {
-      grid-template-columns: 1fr;
-    }
   }
 </style>

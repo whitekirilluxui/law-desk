@@ -6,7 +6,8 @@ import Icon from '../../components/Icon.astro';
 import Button from '../../components/Button.astro';
 import FindingBlock from '../../components/FindingBlock.astro';
 import { JURS } from '../../data/jurisdictions';
-import { APPS, CHECKS, FLOWS, appFlows, appNorms, usedScreens, countChecks, type App } from '../../data/apps';
+import { APPS, CHECKS, FLOWS, FLOW_INFO, appFlows, appNorms, usedScreens, countChecks, type App } from '../../data/apps';
+import { runLabel } from '../../data/queries';
 
 export function getStaticPaths() {
   return APPS.map((app) => ({ params: { id: app.id }, props: { app } }));
@@ -22,6 +23,10 @@ const checks = CHECKS[app.jur];
 const jur = JURS[app.jur];
 const groups = [...new Set(checks.map((x) => x.group))];
 const command = `get_app_analysis("${app.id}")`;
+const hasRuns = app.screens.some((s) => s.run !== undefined);
+const firstOf = (fl: string) => app.findings.find((f) => f.flow === fl)?.id;
+const findingFlows = flows.filter((fl) => firstOf(fl));
+const goodCount = app.findings.filter((f) => f.good).length;
 ---
 
 <Base title={`${app.name} — ${app.product}: анализ по нормам`}>
@@ -34,7 +39,39 @@ const command = `get_app_analysis("${app.id}")`;
       <p class="t-body-m muted head__about">{app.about}</p>
     </div>
 
-    <section class="summary" aria-label="Превью анализа">
+
+    <section class="focus" aria-label="Главное в анализе">
+      <a class="focus__main" href={`#${app.focus.main.finding}`}>
+        <p class="t-caption muted">Главный вопрос</p>
+        <p class="t-h4">{app.focus.main.title}</p>
+        <p class="t-body-s muted">{app.focus.main.text}</p>
+      </a>
+      <div class="focus__quick">
+        <p class="t-caption muted">Проще всего поправить</p>
+        <ul>
+          {app.focus.quick.map((q) => (
+            <li><a class="t-body-s" href={`#${q.finding}`}>{q.text}<Icon name="arrow-down-line" size={16} class="focus__arrow" /></a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    {app.caveats && (
+      <section class="caveats" aria-label="Оговорки">
+        <p class="t-caption muted">Прежде чем опираться на находки</p>
+        <ol class="t-body-s">
+          {app.caveats.map((c) => <li>{c}</li>)}
+        </ol>
+      </section>
+    )}
+
+    <details class="tech">
+      <summary class="tech__sum">
+        <span class="t-body-m">Продукт, условия записи и пункты проверки</span>
+        <span class="t-body-s muted">{app.product} · {app.version === 'Не записали' ? `экраны ${app.shots}` : app.version}</span>
+        <Icon name="arrow-down-line" size={20} class="checks__chev" />
+      </summary>
+      <div class="summary">
       <dl class="facts">
         <div><dt class="t-caption muted">Продукт</dt><dd class="t-body-m">{app.product}</dd></div>
         <div><dt class="t-caption muted">{jur.party}</dt><dd class="t-body-m">{app.creditor}</dd></div>
@@ -82,32 +119,8 @@ const command = `get_app_analysis("${app.id}")`;
         </div>
       </details>
 
-    </section>
-
-    <section class="focus" aria-label="Главное в анализе">
-      <a class="focus__main" href={`#${app.focus.main.finding}`}>
-        <p class="t-caption muted">Главный вопрос</p>
-        <p class="t-h4">{app.focus.main.title}</p>
-        <p class="t-body-s muted">{app.focus.main.text}</p>
-      </a>
-      <div class="focus__quick">
-        <p class="t-caption muted">Проще всего поправить</p>
-        <ul>
-          {app.focus.quick.map((q) => (
-            <li><a class="t-body-s" href={`#${q.finding}`}>{q.text}<Icon name="arrow-down-line" size={16} class="focus__arrow" /></a></li>
-          ))}
-        </ul>
       </div>
-    </section>
-
-    {app.caveats && (
-      <section class="caveats" aria-label="Оговорки">
-        <p class="t-caption muted">Прежде чем опираться на находки</p>
-        <ol class="t-body-s">
-          {app.caveats.map((c) => <li>{c}</li>)}
-        </ol>
-      </section>
-    )}
+    </details>
 
     <div data-tabs>
       <div class="tabs t-button-s" role="tablist" aria-label="Разделы">
@@ -116,24 +129,39 @@ const command = `get_app_analysis("${app.id}")`;
       </div>
 
       <section id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" class="panel">
+        <nav class="an-bar t-body-s" aria-label="Находки по сценариям">
+          <span class="an-bar__count"><b>{app.findings.length}</b> находок{goodCount > 0 && <span class="muted"> · {goodCount} хороших примеров</span>}</span>
+          <span class="an-bar__flows">
+            {findingFlows.map((fl) => (
+              <a href={`#${firstOf(fl)}`} title={FLOWS[fl]} aria-label={FLOWS[fl]}><Icon name={FLOW_INFO[fl].icon as any} size={18} /></a>
+            ))}
+          </span>
+        </nav>
         {app.findings.map((f) => <FindingBlock app={app} finding={f} />)}
       </section>
 
       <section id="panel-screens" role="tabpanel" aria-labelledby="tab-screens" class="panel" hidden>
-        <p class="t-body-s muted legend"><span class="dot" aria-hidden="true"></span> — экран использован в анализе</p>
+        {hasRuns && (
+          <div class="tabs t-button-s runs" role="group" aria-label="Прогон" data-runs>
+            <button type="button" data-run="all" aria-pressed="true">Все прогоны</button>
+            {app.runs.map((r, i) => <button type="button" data-run={i} aria-pressed="false">{runLabel(app, i)}</button>)}
+          </div>
+        )}
+        <p class="t-body-s muted legend"><span class="dot" aria-hidden="true"></span> — экран использован в анализе. Экран открывается на весь экран по клику.</p>
         {flows.map((fl) => {
           const list = app.screens.filter((s) => s.flow === fl);
           return (
-            <div class="flow">
-              <h2 class="t-h4">{FLOWS[fl]} <span class="muted">· {list.length}</span></h2>
+            <div class="flow" data-flow>
+              <h2 class="t-h4">{FLOWS[fl]} <span class="muted">· <span data-count>{list.length}</span></span></h2>
               <ul class="grid">
                 {list.map((s) => (
-                  <li>
+                  <li data-run={s.run ?? 'all'}>
                     <figure>
-                      <Phone id={s.id} alt={`${app.name}: ${s.caption}`} />
+                      <Phone id={s.id} alt={`${app.name}: ${s.caption}`} zoom caption={`${app.name}: ${s.caption}`} meta={runLabel(app, s.run)} />
                       <figcaption class="t-body-xs">
                         {used.has(s.id) && <span class="dot" aria-label="Использован в анализе" />}
                         {s.caption}
+                        {hasRuns && <span class="muted shot-run">{runLabel(app, s.run)}</span>}
                       </figcaption>
                     </figure>
                   </li>
@@ -147,6 +175,27 @@ const command = `get_app_analysis("${app.id}")`;
   </main>
   <Button class="mcp-fab" data-copy={command}>Скопировать для MCP</Button>
 </Base>
+
+<script>
+  // Переключатель прогонов во вкладке «Экраны»
+  const group = document.querySelector<HTMLElement>('[data-runs]');
+  if (group) {
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+    const apply = (run: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.run === run)));
+      document.querySelectorAll<HTMLElement>('#panel-screens li[data-run]').forEach((li) => {
+        li.hidden = run !== 'all' && li.dataset.run !== run;
+      });
+      document.querySelectorAll<HTMLElement>('#panel-screens [data-flow]').forEach((f) => {
+        const n = f.querySelectorAll('li[data-run]:not([hidden])').length;
+        f.hidden = n === 0;
+        const c = f.querySelector('[data-count]');
+        if (c) c.textContent = String(n);
+      });
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.run ?? 'all')));
+  }
+</script>
 
 <style>
   .head {
@@ -163,6 +212,78 @@ const command = `get_app_analysis("${app.id}")`;
     max-width: 880px;
   }
 
+  .tech {
+    margin-bottom: var(--gap-l);
+    border-radius: var(--radius-24);
+    background: var(--color-surface-secondary);
+  }
+  .tech__sum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--gap-xs);
+    padding: var(--gap-xs);
+    cursor: pointer;
+    list-style: none;
+  }
+  .tech__sum::-webkit-details-marker {
+    display: none;
+  }
+  .tech__sum :global(.checks__chev) {
+    margin-left: auto;
+    transition: rotate 200ms ease-out;
+  }
+  .tech[open] .tech__sum :global(.checks__chev) {
+    rotate: 180deg;
+  }
+  .tech .summary {
+    padding: 0 var(--gap-xs) var(--gap-xs);
+    margin-bottom: 0;
+  }
+  .an-bar {
+    position: sticky;
+    top: var(--gap-2xs);
+    z-index: 5;
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    align-items: center;
+    gap: var(--space-8) var(--gap-xs);
+    margin-bottom: var(--gap-xs);
+    padding: var(--space-8) var(--gap-xs);
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-surface-primary) 86%, transparent);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 4px 24px rgb(0 0 0 / 8%);
+  }
+  .an-bar b {
+    font-weight: 700;
+  }
+  .an-bar__flows {
+    display: flex;
+    gap: var(--space-4);
+    padding-left: var(--gap-2xs);
+    border-left: 1px solid var(--color-element-border-2);
+  }
+  .an-bar__flows a {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: opacity 150ms ease-out;
+  }
+  .an-bar__flows a:hover {
+    opacity: 0.6;
+  }
+  .runs {
+    margin-bottom: var(--gap-xs);
+  }
+  .shot-run {
+    display: block;
+  }
   .summary {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

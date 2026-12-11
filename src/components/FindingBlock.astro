@@ -1,12 +1,15 @@
 ---
 /**
- * Блок анализа: слева один-два экрана, справа — флоу и нормы, заголовок,
- * «Правило», «Что видели», «Что это значит». Используется на странице приложения и на странице нормы.
+ * Блок разбора: слева экраны (открываются на весь экран), справа:
+ * сценарий и норма, заголовок, «Что увидели», «Что говорит закон» отдельным стилем,
+ * «Что это значит», «Наш вывод», «Как поправить». Название приложения в подписях не повторяем.
  */
 import Phone from './Phone.astro';
 import LawTag from './LawTag.astro';
-import { FLOWS, type App, type Finding } from '../data/apps';
+import Icon from './Icon.astro';
+import { FLOWS, FLOW_INFO, type App, type Finding } from '../data/apps';
 import { normById } from '../data/norms';
+import { runLabel } from '../data/queries';
 
 interface Props {
   app: App;
@@ -15,50 +18,57 @@ interface Props {
 }
 const { app, finding: f, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
-const caption = (id: string) => app.screens.find((s) => s.id === id)?.caption ?? '';
+const screen = (id: string) => app.screens.find((s) => s.id === id);
+const norms = f.norms.map(normById);
 ---
 
 <article class="finding" id={f.id}>
   <div class:list={['finding__screens', { 'finding__screens--one': f.screens.length === 1 }]}>
-    {f.screens.map((id) => (
-      <figure>
-        <Phone id={id} alt={`${app.name}: ${caption(id)}`} />
-        <figcaption class="t-body-xs">{caption(id)}</figcaption>
-      </figure>
-    ))}
+    {f.screens.map((id) => {
+      const s = screen(id);
+      return (
+        <figure>
+          <Phone id={id} alt={`${app.name}: ${s?.caption ?? ''}`} zoom caption={`${app.name}: ${s?.caption ?? ''}`} meta={runLabel(app, s?.run)} />
+          <figcaption class="t-body-xs">{s?.caption}</figcaption>
+        </figure>
+      );
+    })}
   </div>
   <div class="finding__body">
-    <div class="finding__meta">
-      <span class="pill t-body-xs">{FLOWS[f.flow]}</span>
-      {f.norms.map((id) => {
-        const n = normById(id);
-        return <LawTag law={n.law} text={`${n.title} · ${n.ref}`} href={`/norms/${n.id}/`} />;
-      })}
+    <div class="finding__meta t-body-xs">
+      <span class="finding__flow"><Icon name={FLOW_INFO[f.flow].icon as any} size={16} />{FLOWS[f.flow]}</span>
+      {norms.map((n) => (
+        <a class="finding__norm" href={`/norms/${n.id}/`}>
+          <LawTag law={n.law} size="s" />
+          {n.title}
+        </a>
+      ))}
+      {f.good && <span class="finding__good"><Icon name="check-circle" size={16} />Хороший пример</span>}
     </div>
     <H class="t-h4">{f.title}</H>
     <div class="finding__part">
-      <p class="finding__label t-caption">Как сделано в {app.name}</p>
+      <p class="finding__label t-caption"><Icon name="magnifying-glass" size={16} />Что увидели</p>
       <p class="t-body-s">{f.saw}</p>
     </div>
     {f.rule && (
-      <div class="finding__part">
-        <p class="finding__label t-caption">Что говорит закон</p>
-        <p class="t-body-s">{f.rule}</p>
-      </div>
+      <blockquote class="law-quote t-body-s">
+        <p class="t-caption finding__qlabel">
+          <Icon name="file-line" size={16} />Что говорит закон ·{' '}
+          {norms.map((n, i) => <>{i > 0 && ', '}<a href={`/norms/${n.id}/`}>{n.ref}</a></>)}
+        </p>
+        <p>{f.rule}</p>
+      </blockquote>
     )}
     <div class="finding__part">
-      <p class="finding__label t-caption">Простыми словами</p>
+      <p class="finding__label t-caption"><Icon name="text-i-circle" size={16} />Что это значит</p>
       <p class="t-body-s">{f.means}</p>
+      {f.ours && (
+        <p class="t-body-xs finding__ours"><Icon name="graduation-cap" size={16} /><span><b>Наш вывод, не текст закона.</b> {f.ours}</span></p>
+      )}
     </div>
-    {f.ours && (
-      <div class="finding__part finding__part--ours">
-        <p class="finding__label t-caption">Наш вывод, не текст закона</p>
-        <p class="t-body-s">{f.ours}</p>
-      </div>
-    )}
     {f.fix && (
       <div class="finding__part finding__fix">
-        <p class="finding__label t-caption">Что можно сделать</p>
+        <p class="finding__label t-caption"><Icon name="wrench" size={16} />Как поправить</p>
         <p class="t-body-s">{f.fix}</p>
       </div>
     )}
