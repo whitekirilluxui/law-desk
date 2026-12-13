@@ -7,7 +7,7 @@ import Button from '../../components/Button.astro';
 import FindingBlock from '../../components/FindingBlock.astro';
 import Level from '../../components/Level.astro';
 import { JURS } from '../../data/jurisdictions';
-import { APPS, CHECKS, FLOWS, FLOW_INFO, appFlows, appNorms, usedScreens, countChecks, type App } from '../../data/apps';
+import { APPS, CHECKS, FLOWS, FLOW_INFO, VERDICT, PRIORITY, appFlows, appNorms, usedScreens, countChecks, type App } from '../../data/apps';
 import { runLabel } from '../../data/queries';
 
 export function getStaticPaths() {
@@ -27,7 +27,17 @@ const command = `get_app_analysis("${app.id}")`;
 const hasRuns = app.screens.some((s) => s.run !== undefined);
 const firstOf = (fl: string) => app.findings.find((f) => f.flow === fl)?.id;
 const findingFlows = flows.filter((fl) => firstOf(fl));
-const goodCount = app.findings.filter((f) => f.good).length;
+const PR = { critical: 0, high: 1, polish: 2 } as const;
+const risks = app.findings.filter((f) => f.verdict === 'counsel').sort((a, b) => PR[a.priority ?? 'polish'] - PR[b.priority ?? 'polish']);
+const works = app.findings.filter((f) => f.verdict === 'exemplary' || f.verdict === 'neutral').sort((a, b) => (a.verdict === 'exemplary' ? -1 : 0) - (b.verdict === 'exemplary' ? -1 : 0));
+const unchecked = app.findings.filter((f) => f.verdict === 'unchecked');
+const outside = app.findings.filter((f) => f.verdict === 'outside');
+const tally = {
+  counsel: risks.length,
+  exemplary: works.filter((f) => f.verdict === 'exemplary').length,
+  neutral: works.filter((f) => f.verdict === 'neutral').length,
+};
+const lawTags = [...new Set(appNorms(app).map((n) => n.law))];
 const byId = (id: string) => app.findings.find((f) => f.id === id);
 const RANK = { hours: 0, days: 1, project: 2 } as const;
 // «Что исправить первым»: сначала то, что правится за часы
@@ -49,7 +59,7 @@ const main = byId(app.focus.main.finding);
     <div class="overview">
     <section class="focus" aria-label="Главное в анализе">
       <a class="focus__main" href={`#${app.focus.main.finding}`}>
-        <p class="t-caption muted focus__label">Главный вопрос<Level impact={main?.impact} effort={main?.effort} /></p>
+        <p class="t-caption muted focus__label">Главный вопрос<Level priority={main?.priority} effort={main?.effort} /></p>
         <p class="t-h4">{app.focus.main.title}</p>
         <p class="t-body-m muted">{app.focus.main.text}</p>
         <span class="t-body-s focus__more">К находке →</span>
@@ -147,32 +157,85 @@ const main = byId(app.focus.main.finding);
 
       <section id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" class="panel">
         <nav class="an-bar t-body-s" aria-label="Находки по сценариям">
-          <span class="an-bar__count"><b>{app.findings.length}</b> находок{goodCount > 0 && <span class="muted"> · {goodCount} хороших примеров</span>}</span>
+          <span class="an-bar__count"><b>{tally.counsel}</b> к юристу<span class="muted"> · {tally.exemplary + tally.neutral} работает</span></span>
           <span class="an-bar__flows">
             {findingFlows.map((fl) => (
               <a href={`#${firstOf(fl)}`} title={FLOWS[fl]} aria-label={FLOWS[fl]}><Icon name={FLOW_INFO[fl].icon as any} size={18} /></a>
             ))}
           </span>
         </nav>
-        {app.findings.map((f) => <FindingBlock app={app} finding={f} />)}
+        <dl class="tally">
+          <div><dt class="t-caption muted">Обсудить с юристом</dt><dd class="t-h3">{tally.counsel}</dd></div>
+          <div><dt class="t-caption muted">Лучше, чем требует норма</dt><dd class="t-h3">{tally.exemplary}</dd></div>
+          <div><dt class="t-caption muted">Требование выполнено</dt><dd class="t-h3">{tally.neutral}</dd></div>
+        </dl>
+        <p class="t-body-xs muted tally__note">
+          Мы не пишем, что приложение нарушает закон, — это решает регулятор или суд. Вердикт говорит, что мы сделали бы на своём ревью. <a href="/method/#verdicts">Как читать вердикты →</a>
+        </p>
+
+        {risks.length > 0 && (
+          <section class="group" aria-labelledby="g-risks">
+            <div class="group__head">
+              <h2 class="t-h3" id="g-risks">Где риск</h2>
+              <p class="t-body-s muted">Стоит обсудить с юристом: на каждом из этих экранов приложение расходится с нормой, как мы её читаем.</p>
+            </div>
+            {risks.map((f) => <FindingBlock app={app} finding={f} />)}
+          </section>
+        )}
+        {works.length > 0 && (
+          <section class="group" aria-labelledby="g-works">
+            <div class="group__head">
+              <h2 class="t-h3" id="g-works">Что работает</h2>
+              <p class="t-body-s muted">Требование выполнено, а где-то сделано лучше, чем просит норма.</p>
+            </div>
+            {works.map((f) => <FindingBlock app={app} finding={f} />)}
+          </section>
+        )}
+        {unchecked.length > 0 && (
+          <section class="group" aria-labelledby="g-unchecked">
+            <div class="group__head">
+              <h2 class="t-h3" id="g-unchecked">Не проверили</h2>
+              <p class="t-body-s muted">До этих экранов не дошли — в каждой находке сказано почему.</p>
+            </div>
+            {unchecked.map((f) => <FindingBlock app={app} finding={f} />)}
+          </section>
+        )}
+        {outside.length > 0 && (
+          <section class="group" aria-labelledby="g-outside">
+            <div class="group__head">
+              <h2 class="t-h3" id="g-outside">Заметили по пути</h2>
+              <p class="t-body-s muted">Вне закона, но продукту стоит посмотреть.</p>
+            </div>
+            <ul class="notes">
+              {outside.map((f) => (
+                <li id={f.id}>
+                  <h3 class="t-body-l">{f.title}</h3>
+                  <p class="t-body-s muted">{f.saw} {f.means}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </section>
 
       <section id="panel-screens" role="tabpanel" aria-labelledby="tab-screens" class="panel" hidden>
         {hasRuns && (
           <div class="tabs t-button-s runs" role="group" aria-label="Прогон" data-runs>
-            <button type="button" data-run="all" aria-pressed="true">Все прогоны</button>
+            <button type="button" data-run="latest" aria-pressed="true">Новейшие по сценарию</button>
+            <button type="button" data-run="all" aria-pressed="false">Все прогоны</button>
             {app.runs.map((r, i) => <button type="button" data-run={i} aria-pressed="false">{runLabel(app, i)}</button>)}
           </div>
         )}
         <p class="t-body-s muted legend"><span class="dot" aria-hidden="true"></span> — экран использован в анализе. Экран открывается на весь экран по клику.</p>
         {flows.map((fl) => {
           const list = app.screens.filter((s) => s.flow === fl);
+          const last = Math.max(...list.map((s) => s.run ?? 0));
           return (
             <div class="flow" data-flow>
               <h2 class="t-h4">{FLOWS[fl]} <span class="muted">· <span data-count>{list.length}</span></span></h2>
               <ul class="grid">
                 {list.map((s) => (
-                  <li data-run={s.run ?? 'all'}>
+                  <li data-run={s.run ?? 'all'} data-latest={String((s.run ?? 0) === last)}>
                     <figure>
                       <Phone id={s.id} alt={`${app.name}: ${s.caption}`} zoom caption={`${app.name}: ${s.caption}`} meta={runLabel(app, s.run)} />
                       <figcaption class="t-body-xs">
@@ -201,7 +264,7 @@ const main = byId(app.focus.main.finding);
     const apply = (run: string) => {
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.run === run)));
       document.querySelectorAll<HTMLElement>('#panel-screens li[data-run]').forEach((li) => {
-        li.hidden = run !== 'all' && li.dataset.run !== run;
+        li.hidden = run === 'latest' ? li.dataset.latest !== 'true' : run !== 'all' && li.dataset.run !== run;
       });
       document.querySelectorAll<HTMLElement>('#panel-screens [data-flow]').forEach((f) => {
         const n = f.querySelectorAll('li[data-run]:not([hidden])').length;
@@ -211,6 +274,7 @@ const main = byId(app.focus.main.finding);
       });
     };
     buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.run ?? 'all')));
+    apply('latest');
   }
 </script>
 
@@ -261,6 +325,59 @@ const main = byId(app.focus.main.finding);
   .tech .summary {
     padding: 0 var(--gap-xs) var(--gap-xs);
     margin-bottom: 0;
+  }
+  .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-l);
+    margin: var(--gap-xs) 0 0;
+  }
+  .tally div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-4);
+  }
+  .tally dd {
+    margin: 0;
+  }
+  .tally__note {
+    max-width: 720px;
+    margin-top: var(--space-12);
+  }
+  .tally__note a {
+    color: inherit;
+  }
+  .group {
+    margin-top: var(--gap-l);
+  }
+  .group__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    max-width: 720px;
+    margin-bottom: var(--gap-xs);
+  }
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .notes li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: var(--gap-s);
+    border-radius: var(--radius-24);
+    background: var(--color-surface-secondary);
+    scroll-margin-top: 88px;
+  }
+  @media (max-width: 767px) {
+    .notes {
+      grid-template-columns: 1fr;
+    }
   }
   .an-bar {
     position: sticky;

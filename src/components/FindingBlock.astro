@@ -1,14 +1,14 @@
 ---
 /**
  * Блок разбора: слева экраны (открываются на весь экран), справа текст.
- * Порядок: сценарий и норма → заголовок → «Что увидели» → «Что говорит закон» → «Что это значит» → «Как поправить».
- * Подписи одного стиля, иконки — только в строке сценария и нормы.
+ * Порядок: сценарии и норма → заголовок и подводка → «Что говорит закон» (дословно, затем наш вывод)
+ * → «Что увидели» → «Почему это важно» с приоритетом → «Как поправить» с трудоёмкостью.
  */
 import Phone from './Phone.astro';
 import LawTag from './LawTag.astro';
 import Icon from './Icon.astro';
 import Level from './Level.astro';
-import { FLOWS, FLOW_INFO, type App, type Finding } from '../data/apps';
+import { FLOWS, FLOW_INFO, VERDICT, type App, type Finding } from '../data/apps';
 import { normById, LAWS } from '../data/norms';
 import { runLabel } from '../data/queries';
 
@@ -21,9 +21,9 @@ const { app, finding: f, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 const screen = (id: string) => app.screens.find((s) => s.id === id);
 const norms = f.norms.map(normById);
-// Ссылка на статью уже стоит в подписи — в тексте её не повторяем
-const ours = f.ours;
-const rule = f.rule && norms.length === 1 ? f.rule.replace(` (${norms[0].ref.replace(/^ст\. /, 'ст. ')})`, '') : f.rule;
+const flows = [f.flow, ...(f.alsoFlows ?? [])];
+// Ссылка на статью уже стоит в подписи — в пересказе её не повторяем
+const rule = f.rule && norms.length === 1 ? f.rule.replace(` (${norms[0].ref})`, '') : f.rule;
 ---
 
 <article class="finding" id={f.id}>
@@ -42,37 +42,44 @@ const rule = f.rule && norms.length === 1 ? f.rule.replace(` (${norms[0].ref.rep
   <div class="finding__body">
     <header class="finding__head">
       <div class="finding__meta t-body-xs">
-        <span class="finding__flow"><Icon name={FLOW_INFO[f.flow].icon as any} size={16} />{FLOWS[f.flow]}</span>
+        {flows.map((fl) => <span class="finding__flow"><Icon name={FLOW_INFO[fl].icon as any} size={16} />{FLOWS[fl]}</span>)}
         {norms.map((n) => (
           <a class="finding__norm" href={`/norms/${n.id}/`}>
             <LawTag law={n.law} size="s" />
             {n.title}
           </a>
         ))}
-        {f.good && <span class="finding__good"><Icon name="check-circle" size={16} />Хороший пример</span>}
+        {f.verdict === 'exemplary' && <span class="finding__good"><Icon name="check-circle" size={16} />{VERDICT.exemplary.label}</span>}
       </div>
       <H class="t-h4">{f.title}</H>
+      {f.lead && <p class="t-body-m muted">{f.lead}</p>}
     </header>
+
+    {(f.quotes?.length || rule) && (
+      <div class="finding__part">
+        <p class="finding__label t-caption">
+          Что говорит закон{!f.quotes?.length && ' — пересказ'} ·{' '}
+          {norms.map((n, i) => <>{i > 0 && ', '}<a href={`/norms/${n.id}/`}>{LAWS[n.law].tag}, {n.ref}</a></>)}
+        </p>
+        {f.quotes?.length ? (
+          <blockquote class="law-quote t-body-s">
+            {f.quotes.map((q) => <p><span class="law-quote__ref">{q.ref}.</span> «{q.text}»</p>)}
+          </blockquote>
+        ) : (
+          <blockquote class="law-quote t-body-s">{rule}</blockquote>
+        )}
+        {f.ours && <p class="t-body-s">{f.ours}</p>}
+      </div>
+    )}
 
     <div class="finding__part">
       <p class="finding__label t-caption">Что увидели</p>
       <p class="t-body-s">{f.saw}</p>
     </div>
 
-    {rule && (
-      <div class="finding__part">
-        <p class="finding__label t-caption">
-          Что говорит закон ·{' '}
-          {norms.map((n, i) => <>{i > 0 && ', '}<a href={`/norms/${n.id}/`}>{LAWS[n.law].tag}, {n.ref}</a></>)}
-        </p>
-        <blockquote class="law-quote t-body-s">{rule}</blockquote>
-      </div>
-    )}
-
     <div class="finding__part">
-      <p class="finding__label t-caption">Что это значит{f.impact && <Level impact={f.impact} />}</p>
+      <p class="finding__label t-caption">Почему это важно{f.priority && <Level priority={f.priority} />}</p>
       <p class="t-body-s">{f.means}</p>
-      {ours && <p class="finding__ours t-body-xs">Наш вывод, не текст закона. {ours}</p>}
     </div>
 
     {f.fix && (

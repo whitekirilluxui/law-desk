@@ -1,30 +1,30 @@
 ---
 /**
- * Метки находки: важность (три полоски, заполнено 1–3) и сложность правки.
- * Серые пилюли: цветными на сайте остаются только теги законов.
+ * Метки находки: приоритет (три полоски, заполнено 1–3) и трудоёмкость правки.
+ * Серые пилюли: цветными на сайте остаются только теги законов. Определения шкал — на странице «Методика».
  */
-import { IMPACT, EFFORT, type Impact, type Effort } from '../data/apps';
+import { PRIORITY, EFFORT, type Priority, type Effort } from '../data/apps';
 
 interface Props {
-  impact?: Impact;
+  priority?: Priority;
   effort?: Effort;
 }
-const { impact, effort } = Astro.props;
+const { priority, effort } = Astro.props;
 ---
 
-{impact && (
-  <span class="lvl t-body-xs" title={`Важность для клиента: ${IMPACT[impact].label.toLowerCase()}`}>
+{priority && (
+  <span class="lvl t-body-xs" title={PRIORITY[priority].about}>
     <svg class="lvl__bars" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
       {[0, 1, 2].map((i) => (
-        <rect x={i * 4.5} y={8 - i * 3.5} width="3" height={4 + i * 3.5} rx="1" opacity={i < IMPACT[impact].level ? 1 : 0.25} />
+        <rect x={i * 4.5} y={8 - i * 3.5} width="3" height={4 + i * 3.5} rx="1" opacity={i < PRIORITY[priority].level ? 1 : 0.25} />
       ))}
     </svg>
-    Важность: {IMPACT[impact].label.toLowerCase()}
+    Приоритет: {PRIORITY[priority].label.toLowerCase()}
   </span>
 )}
 {effort && (
-  <span class="lvl t-body-xs" title="Сколько займёт правка">
-    Правка: {EFFORT[effort].toLowerCase()}
+  <span class="lvl t-body-xs" title={EFFORT[effort].about}>
+    Правка: {EFFORT[effort].label.toLowerCase()}
   </span>
 )}
 

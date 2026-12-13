@@ -8,9 +8,10 @@
 
 import type { JurId } from './jurisdictions';
 
-export type LawId = '353' | '283' | '152' | '218' | '161' | 'zozpp' | '31' | 'mica' | 'tfr';
+export type LawId = '353' | '283' | '152' | '218' | '161' | 'zozpp' | '31' | 'mica' | 'tfr' | 'ccd2' | 'uk-bnpl' | 'uz-pp294';
 
-export const LAWS: Record<LawId, { tag: string; name: string; jur: JurId; about: string }> = {
+/** planned — регуляция в плане: разборов пока нет, показываем даты вступления в силу */
+export const LAWS: Record<LawId, { tag: string; name: string; jur: JurId; about: string; planned?: string }> = {
   '353': { tag: '353-ФЗ', name: 'О потребительском кредите (займе)', jur: 'ru', about: 'Как банк или МФО выдаёт потребительский заём: полная стоимость, индивидуальные условия, пауза перед выдачей денег, долговая нагрузка.' },
   '283': { tag: '283-ФЗ', name: 'О деятельности по предоставлению сервиса рассрочки', jur: 'ru', about: 'Сервисы рассрочки: оплата частями через оператора, требования к оператору и к тому, что видит покупатель.' },
   '152': { tag: '152-ФЗ', name: 'О персональных данных', jur: 'ru', about: 'Согласие на обработку персональных данных: конкретное, предметное, информированное.' },
@@ -20,6 +21,9 @@ export const LAWS: Record<LawId, { tag: string; name: string; jur: JurId; about:
   '31': { tag: '31-ФЗ', name: 'О самозапрете на кредиты', jur: 'ru', about: 'Самозапрет на кредиты через Госуслуги и что он закрывает.' },
   mica: { tag: 'MiCA', name: 'Регламент (ЕС) 2023/1114 о рынках крипто-активов', jur: 'eu', about: 'Правила для провайдеров криптоуслуг в Евросоюзе: риски, white paper, цена, жалобы, стейблкоины.' },
   tfr: { tag: 'TFR', name: 'Регламент (ЕС) 2023/1113 о данных при переводах (Travel Rule)', jur: 'eu', about: 'Travel Rule: данные отправителя и получателя при переводах крипто-активов.' },
+  ccd2: { tag: 'CCD2', name: 'Директива (ЕС) 2023/2225 о потребительском кредите', jur: 'eu', about: 'Новые правила потребкредита в ЕС, включая оплату частями и кредитное информирование.', planned: 'Применяется с 20.11.2026' },
+  'uk-bnpl': { tag: 'UK BNPL', name: 'Правила FCA для «купи сейчас, плати потом» (PS26/1)', jur: 'uk', about: 'Отложенная оплата в Великобритании под надзором FCA.', planned: 'Регулируется с 15.07.2026' },
+  'uz-pp294': { tag: 'ПП-294', name: 'Постановление Президента Узбекистана ПП-294 о продаже в рассрочку', jur: 'uz', about: 'Продажа товаров в рассрочку в Узбекистане.', planned: 'В силе с 17.08.2026, ключевые правила — с 01.01.2027' },
 };
 
 export type NormStatus = 'verified' | 'review';
@@ -413,7 +417,7 @@ export const NORMS: Norm[] = [
 
 export const normJur = (n: Norm) => LAWS[n.law].jur;
 /** Порядок законов на сайте (у числовых ключей объекта порядок свой, поэтому задаём явно) */
-export const LAW_IDS: LawId[] = ['353', '283', '152', '218', '161', 'zozpp', '31', 'mica', 'tfr'];
+export const LAW_IDS: LawId[] = ['353', '283', '152', '218', '161', 'zozpp', '31', 'mica', 'tfr', 'ccd2', 'uk-bnpl', 'uz-pp294'];
 export const lawNorms = (law: LawId) => NORMS.filter((n) => n.law === law);
 
 export const normById = (id: string) => {

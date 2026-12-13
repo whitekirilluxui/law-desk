@@ -5,7 +5,7 @@ import LawTag from '../components/LawTag.astro';
 import Icon from '../components/Icon.astro';
 import { JURS, JUR_IDS } from '../data/jurisdictions';
 import { APPS, FLOW_INFO, appNorms, usedScreens, appById, type App } from '../data/apps';
-import { LAWS, LAWS_IN_USE, SCENARIOS, TOTALS, lawStats, screensOf } from '../data/queries';
+import { LAWS, LAWS_IN_USE, LAWS_PLANNED, SCENARIOS, TOTALS, lawStats, screensOf } from '../data/queries';
 
 const plural = (n: number, one: string, few: string, many: string) => {
   const m10 = n % 10, m100 = n % 100;
@@ -36,7 +36,7 @@ const steps = [
   { title: 'Проходим сами', text: 'Свой аккаунт и реальное устройство, без тестовых стендов. Записываем страну, сеть и тип аккаунта.' },
   { title: 'Снимаем каждый экран', text: 'Запись экрана, кадры по шагам. У каждого прогона — дата и версия приложения, персональные данные закрыты.' },
   { title: 'Сверяем со статьёй', text: 'Каждую находку привязываем к норме и цитируем закон. Где закон молчит, так и пишем: это наш вывод.' },
-  { title: 'Пишем по одному шаблону', text: 'Что увидели, что говорит закон, что это значит и как поправить. Факты и нормы, без оценок площадок.' },
+  { title: 'Пишем по одному шаблону', text: 'Что говорит закон, что увидели, почему это важно и как поправить. С приоритетом и трудоёмкостью правки.' },
 ];
 ---
 
@@ -83,6 +83,25 @@ const steps = [
                   </span>
                 </div>
               </a>
+            </li>
+          );
+        })}
+        {LAWS_PLANNED.map((id) => {
+          const law = LAWS[id];
+          return (
+            <li data-jur={law.jur}>
+              <div class="law-card law-card--planned">
+                <div class="law-card__head">
+                  <span class="law-tag law-tag--planned t-body-xs">{law.tag}</span>
+                  <span class="t-body-xs muted">{JURS[law.jur].name}</span>
+                </div>
+                <h3 class="t-body-l">{law.name}</h3>
+                <p class="t-body-s muted law-card__about">{law.about}</p>
+                <div class="law-card__foot">
+                  <span class="t-body-xs muted">{law.planned}</span>
+                  <span class="t-body-xs muted">Разборов пока нет</span>
+                </div>
+              </div>
             </li>
           );
         })}
@@ -172,7 +191,7 @@ const steps = [
       </ol>
       <div class="sample">
         <div class="sample__screen">
-          <Phone id="tu-144" alt="Tuyo: подтверждение покупки EURC" width={260} zoom caption="Подтверждение EURC: «Бесплатно»" meta="Tuyo · 08.12.2026" />
+          <Phone id="tu-249" alt="Tuyo: подтверждение покупки EURC" width={260} zoom caption="Подтверждение EURC: «Tuyo fee: Free»" meta="Tuyo · 11.12.2026" />
         </div>
         <div class="sample__text">
           <p class="t-caption muted">Так выглядит одна находка</p>
@@ -181,15 +200,15 @@ const steps = [
             <p class="t-caption muted">Что увидели</p>
             <p class="t-body-m">{example.saw}</p>
           </div>
-          <blockquote class="law-quote t-body-s">{example.rule}</blockquote>
+          {example.quotes?.[0] && <blockquote class="law-quote t-body-s"><span class="law-quote__ref">MiCA, {example.quotes[0].ref}.</span> «{example.quotes[0].text}»</blockquote>}
           <div class="sample__part">
-            <p class="t-caption muted">Что это значит</p>
+            <p class="t-caption muted">Почему это важно</p>
             <p class="t-body-m">{example.means}</p>
           </div>
           <a class="t-body-s sample__link" href="/apps/tuyo/#tu-fee">Весь разбор Tuyo →</a>
         </div>
       </div>
-      <p class="t-body-s muted method__limits">Чего мы не делаем: не выносим вердиктов площадкам и не даём юридических заключений. Где закон не говорит прямо, помечаем: «наш вывод, не текст закона».</p>
+      <p class="t-body-s muted method__limits">Мы не пишем, что приложение нарушает закон, — это решает регулятор или суд. Вердикт говорит, что мы сделали бы на своём ревью. <a href="/method/">Вся методика →</a></p>
     </section>
   </main>
 </Base>
@@ -287,6 +306,9 @@ const steps = [
     .sc-card:hover h3 {
       opacity: 0.6;
     }
+  }
+  .law-card--planned h3 {
+    color: var(--color-text-secondary);
   }
   .law-card:active,
   .sc-card:active {

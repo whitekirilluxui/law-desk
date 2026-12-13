@@ -25,6 +25,10 @@
   white-space: nowrap;
   transition: opacity 150ms ease-out;
 }
+.law-tag--planned {
+  background: var(--color-surface-primary);
+  color: var(--color-text-secondary);
+}
 .law-tag--s {
   padding: var(--space-2) var(--space-8);
 }
@@ -422,8 +426,14 @@ html.is-locked {
   padding-left: var(--space-16);
   border-left: 2px solid var(--color-element-border-2);
 }
+.law-quote {
+  color: var(--color-text-secondary);
+}
 .law-quote p {
   margin: 0;
+}
+.law-quote__ref {
+  color: var(--color-text-primary);
 }
 
 /* Чуть положительный трекинг основному тексту — не слипается */

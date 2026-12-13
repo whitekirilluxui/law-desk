@@ -29,6 +29,8 @@ export const lawStats = (law: LawId) => {
 
 /** Законы с хотя бы одной нормой, в порядке LAWS */
 export const LAWS_IN_USE = LAW_IDS.filter((l) => NORMS.some((n) => n.law === l));
+/** Регуляции в плане: разборов пока нет */
+export const LAWS_PLANNED = LAW_IDS.filter((l) => LAWS[l].planned);
 
 /** Сценарии: флоу, у которых есть экраны хотя бы у одного приложения */
 export const SCENARIOS = (Object.keys(FLOWS) as FlowId[])

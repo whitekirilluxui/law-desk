@@ -1,0 +1,114 @@
+---
+/** Методика: как снимаем, как цитируем закон, шкалы вердиктов, приоритета и трудоёмкости. */
+import Base from '../../layouts/Base.astro';
+import Crumbs from '../../components/Crumbs.astro';
+import Level from '../../components/Level.astro';
+import { VERDICT, PRIORITY, EFFORT, type Verdict, type Priority, type Effort } from '../../data/apps';
+
+const capture = [
+  { title: 'Каждый раз свой аккаунт', text: 'Устанавливаем приложение, регистрируемся, проходим проверку личности и проводим реальные деньги на аккаунте, открытом для прогона. Чужие аккаунты и тестовые стенды компаний не используем.' },
+  { title: 'Страна прогона записана', text: 'Российские прогоны — из России, на iPhone, со старым аккаунтом с открытым лимитом и с новым. Прогоны по ЕС пока сделаны из Черногории без VPN, на аккаунтах резидентов Черногории. Черногория не входит ни в ЕС, ни в ЕЭЗ, поэтому вердикты по этим прогонам условные, пока мы не повторим их с аккаунта из ЕС.' },
+  { title: 'Запись экрана, а не скриншоты', text: 'Каждый прогон записываем на видео. Экраны вырезаем из записи, а секунды, которые вы видите в находке, измерены по ней.' },
+  { title: 'Дата и версия', text: 'У каждого экрана — дата прогона, версия приложения и условия. Экран без них не показываем.' },
+  { title: 'Персональные данные убраны', text: 'Имена, номера документов, адреса, телефоны, адреса кошельков, QR-коды и хэши транзакций закрываем до того, как экран попадает в базу.' },
+  { title: 'Сначала — лицензия', text: 'Перед прогоном находим провайдера в реестре регулятора — Банка России, CSSF или другого — и записываем дату проверки.' },
+  { title: 'Закон — дословно', text: 'В блоке «Что говорит закон» серый текст в кавычках — сама статья, сверенная с официальным текстом. Для законов не на русском это наш дословный перевод. Всё остальное — наше: что статья значит для экрана и как мы её читаем там, где закон молчит. Это мы так и называем. Где стоит пометка «пересказ», дословного текста пока нет — добавляем.' },
+];
+const verdicts: Verdict[] = ['exemplary', 'neutral', 'counsel', 'unchecked'];
+const priorities: Priority[] = ['critical', 'high', 'polish'];
+const efforts: Effort[] = ['hours', 'days', 'project'];
+---
+
+<Base title="Методика · Module Lab" description="Как Module Lab снимает приложения, цитирует закон и выносит вердикты.">
+  <main class="container method">
+    <header class="method__head">
+      <Crumbs items={[{ label: 'Методика' }]} />
+      <h1 class="t-h2">Как мы делаем разбор</h1>
+      <p class="t-body-l muted">Одинаково для каждого приложения и каждого закона — чтобы разборы можно было сравнивать между собой.</p>
+    </header>
+
+    <section class="method__block" aria-labelledby="m-capture">
+      <h2 class="t-h3" id="m-capture">Как снимаем</h2>
+      <dl class="rules">
+        {capture.map((c) => (
+          <div class="rule">
+            <dt class="t-body-l">{c.title}</dt>
+            <dd class="t-body-m muted">{c.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="method__block" id="verdicts" aria-labelledby="m-verdicts">
+      <h2 class="t-h3" id="m-verdicts">Вердикты</h2>
+      <p class="t-body-m muted method__lead">Мы никогда не пишем, что приложение нарушает закон: это решает регулятор или суд. Вердикт говорит, что мы сделали бы на своём ревью.</p>
+      <dl class="rules">
+        {verdicts.map((v) => (
+          <div class="rule">
+            <dt class="t-caption">{VERDICT[v].label}</dt>
+            <dd class="t-body-m muted">{VERDICT[v].about}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="method__block" id="priority" aria-labelledby="m-priority">
+      <h2 class="t-h3" id="m-priority">Приоритет и трудоёмкость</h2>
+      <p class="t-body-m muted method__lead">У каждой находки, которую мы подняли бы, есть приоритет и трудоёмкость правки — те же шкалы, что в нашем платном ревью. Трудоёмкость оцениваем снаружи, по типу изменения: команду и её стек мы не знаем. На ревью клиента оцениваем вместе с командой.</p>
+      <dl class="rules">
+        {priorities.map((p) => (
+          <div class="rule">
+            <dt><Level priority={p} /></dt>
+            <dd class="t-body-m muted">{PRIORITY[p].about}</dd>
+          </div>
+        ))}
+        {efforts.map((e) => (
+          <div class="rule">
+            <dt><Level effort={e} /></dt>
+            <dd class="t-body-m muted">{EFFORT[e].about}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .method__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    max-width: 880px;
+    padding-block: var(--gap-s) var(--gap-l);
+  }
+  .method__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    padding-block: var(--gap-l);
+    border-top: 1px solid var(--color-element-border-2);
+  }
+  .method__lead {
+    max-width: 760px;
+  }
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-s) var(--gap-l);
+    margin: var(--space-8) 0 0;
+  }
+  .rule {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-8);
+  }
+  .rule dd {
+    margin: 0;
+  }
+  @media (max-width: 767px) {
+    .rules {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
