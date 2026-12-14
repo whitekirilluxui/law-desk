@@ -34,6 +34,7 @@ export const LAWS_PLANNED = LAW_IDS.filter((l) => LAWS[l].planned);
 
 /** Сценарии: флоу, у которых есть экраны хотя бы у одного приложения */
 export const SCENARIOS = (Object.keys(FLOWS) as FlowId[])
+  .filter((id) => id !== 'other')
   .map((id) => {
     const apps = APPS.filter((a) => a.screens.some((s) => s.flow === id));
     const screens = apps.reduce((n, a) => n + a.screens.filter((s) => s.flow === id).length, 0);
