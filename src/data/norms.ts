@@ -1,7 +1,7 @@
 /**
  * Нормы, по которым разобраны приложения: РФ и ЕС.
  * ЕС — по карте MiCA (market/eu/eu-mica-ux-map.md) и разбору Tuyo, текст регламентов постатейно не сверяли.
- * Источник формулировок — market/ru/ru-regulations.md (сверено 21.10.2026) и статья «UX рассрочки на маркетплейсах».
+ * РФ: формулировки сверены с текстом законов на КонсультантПлюс 14.12.2026, дословные цитаты — в находках (apps.ts).
  * status: verified — сверено по тексту закона; review — по официальному обзору, текст закона не открывали.
  * Перед публикацией всё сверить по первоисточнику в день выхода.
  */
@@ -67,7 +67,7 @@ export const NORMS: Norm[] = [
     ],
     since: '01.09.2025',
     status: 'verified',
-    checked: '21.10.2026',
+    checked: '14.12.2026',
     source: { label: 'Консультант, 353-ФЗ ст. 7', url: 'https://www.consultant.ru/document/cons_doc_LAW_155986/5bf96f6f9c3054d6934e4fa63a9dac27e0b56b53/' },
   },
   {
@@ -85,8 +85,8 @@ export const NORMS: Norm[] = [
     ],
     since: '2014',
     status: 'verified',
-    checked: '21.10.2026',
-    source: { label: 'Гарант, 353-ФЗ ст. 6', url: 'https://base.garant.ru/70544866/8b7b3c1c76e91f88d33c08b3736aa67a/' },
+    checked: '14.12.2026',
+    source: { label: 'Консультант, 353-ФЗ ст. 6', url: 'https://www.consultant.ru/document/cons_doc_LAW_155986/e52bee2d092465172cd750d5a23927f45bb3d017/' },
   },
   {
     id: 'individual-terms',
@@ -103,14 +103,14 @@ export const NORMS: Norm[] = [
       { title: 'Понятно, как меняется лимит', good: 'В условиях и на экране лимита сказано, может ли кредитор менять лимит сам и как об этом сообщат.', bad: 'Лимит меняется без уведомления, порядок спрятан в общих условиях.' },
     ],
     since: '2014',
-    status: 'review',
-    checked: '21.10.2026',
-    source: { label: 'Консультант, 353-ФЗ', url: 'https://www.consultant.ru/document/cons_doc_LAW_155986/' },
+    status: 'verified',
+    checked: '14.12.2026',
+    source: { label: 'Консультант, 353-ФЗ ст. 5', url: 'https://www.consultant.ru/document/cons_doc_LAW_155986/e696dec97870b710b608bf4c5dd2a0a0fd98ba1b/' },
   },
   {
     id: 'debt-load',
     law: '353',
-    ref: 'ст. 5.1',
+    ref: 'ст. 5.1 ч. 1 и 5',
     title: 'Долговая нагрузка',
     short: 'Перед выдачей и при повышении лимита кредитор считает, какую часть дохода уже забирают кредиты.',
     says: [
@@ -123,9 +123,9 @@ export const NORMS: Norm[] = [
       { title: 'Предупредить о высокой нагрузке', good: 'Если кредиты уже забирают больше половины дохода — отдельный экран с предупреждением и подписью клиента.', bad: 'Предупреждение строкой в общем согласии, которое никто не читает.' },
     ],
     since: '01.10.2026 (лимиты Банка России)',
-    status: 'review',
-    checked: '21.10.2026',
-    source: { label: 'Банк России, лимиты на IV квартал 2026', url: 'https://www.cbr.ru/rbr/dir_decisions/rsd_2026-07-24_35_01/' },
+    status: 'verified',
+    checked: '14.12.2026',
+    source: { label: 'Консультант, 353-ФЗ ст. 5.1', url: 'https://www.consultant.ru/document/cons_doc_LAW_155986/0ea7ae45847a57efd7864c87f3aa2981c72fc55d/' },
   },
   {
     id: 'pd-consent',
@@ -141,9 +141,9 @@ export const NORMS: Norm[] = [
       { title: 'Отметку ставит человек', good: 'Галочки согласий пустые, человек ставит их сам.', bad: 'Все галочки стоят заранее.' },
     ],
     since: '01.09.2025',
-    status: 'review',
-    checked: '21.10.2026',
-    source: { label: '1С:ИТС, 156-ФЗ', url: 'https://its.1c.ru/db/content/newscomm/src/495627.htm' },
+    status: 'verified',
+    checked: '14.12.2026',
+    source: { label: 'Консультант, 152-ФЗ ст. 9', url: 'https://www.consultant.ru/document/cons_doc_LAW_61801/6c94959bc017ac80140621762d2ac59f6006b08c/' },
   },
   {
     id: 'credit-report',
@@ -161,13 +161,13 @@ export const NORMS: Norm[] = [
     ],
     since: '01.07.2026 (заявки и отказы)',
     status: 'verified',
-    checked: '21.10.2026',
-    source: { label: 'Банк России, изменения в 758-П', url: 'https://www.cbr.ru/Content/Document/File/183260/7186u.pdf' },
+    checked: '14.12.2026',
+    source: { label: 'Консультант, 218-ФЗ ст. 6', url: 'https://www.consultant.ru/document/cons_doc_LAW_51043/' },
   },
   {
     id: 'wallet-limit',
     law: '161',
-    ref: 'ст. 10',
+    ref: 'ст. 10 ч. 4',
     title: 'Кошелёк без идентификации',
     short: 'В электронном кошельке без подтверждённой личности можно держать не больше 15 000 ₽.',
     says: [
@@ -177,9 +177,9 @@ export const NORMS: Norm[] = [
       { title: 'Объяснить, зачем подтверждать личность', good: '«Без подтверждения в кошельке можно держать до 15 000 ₽» — рядом с кнопкой подтверждения.', bad: '«Подтвердите личность» — без причины и без того, что это даст.' },
     ],
     since: 'действует',
-    status: 'review',
-    checked: '21.10.2026',
-    source: { label: 'Консультант, 161-ФЗ', url: 'https://www.consultant.ru/document/cons_doc_LAW_115625/' },
+    status: 'verified',
+    checked: '14.12.2026',
+    source: { label: 'Консультант, 161-ФЗ ст. 10', url: 'https://www.consultant.ru/document/cons_doc_LAW_115625/03ebf71c62b68eb576cde1f7019e7a22b553d2fd/' },
   },
   {
     id: 'installment-service',
@@ -199,7 +199,7 @@ export const NORMS: Norm[] = [
     ],
     since: '01.04.2026',
     status: 'verified',
-    checked: '21.10.2026',
+    checked: '14.12.2026',
     source: { label: 'Консультант, 283-ФЗ', url: 'https://www.consultant.ru/document/cons_doc_LAW_511070/' },
   },
   {
@@ -218,13 +218,13 @@ export const NORMS: Norm[] = [
     ],
     since: '01.04.2026',
     status: 'verified',
-    checked: '21.10.2026',
-    source: { label: 'Гарант, 284-ФЗ', url: 'https://www.garant.ru/products/ipo/prime/doc/412323460/' },
+    checked: '14.12.2026',
+    source: { label: 'Консультант, ЗоЗПП ст. 16.1', url: 'https://www.consultant.ru/document/cons_doc_LAW_305/287ba272fb77db736b18354d3eec00164e7fd104/' },
   },
   {
     id: 'self-ban',
     law: '31',
-    ref: 'с изм. 353-ФЗ',
+    ref: 'в 353-ФЗ: ст. 7 ч. 4.5–4.6',
     title: 'Самозапрет на кредиты',
     short: 'Самозапрет не даёт заключить новый кредитный договор. Уже открытый лимит он не закрывает.',
     says: [
@@ -236,9 +236,9 @@ export const NORMS: Norm[] = [
       { title: 'Объяснить про открытый лимит', good: 'В справке сказано, что самозапрет не закрывает уже открытый лимит.', bad: 'О лимите при самозапрете нигде не сказано.' },
     ],
     since: '01.03.2025',
-    status: 'review',
-    checked: '21.10.2026',
-    source: { label: 'Обзор 31-ФЗ', url: 'https://ppt.ru/amp/obzory/vstupaet-v-silu/federalnyy-zakon-26-02-2024-31-fz' },
+    status: 'verified',
+    checked: '14.12.2026',
+    source: { label: 'Консультант, 353-ФЗ ст. 7', url: 'https://www.consultant.ru/document/cons_doc_LAW_155986/5bf96f6f9c3054d6934e4fa63a9dac27e0b56b53/' },
   },
   // ——— Евросоюз ———
   {

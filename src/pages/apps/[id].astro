@@ -7,29 +7,23 @@ import Button from '../../components/Button.astro';
 import FindingBlock from '../../components/FindingBlock.astro';
 import Level from '../../components/Level.astro';
 import { JURS } from '../../data/jurisdictions';
-import { APPS, CHECKS, FLOWS, FLOW_INFO, VERDICT, PRIORITY, appFlows, appNorms, usedScreens, countChecks, type App } from '../../data/apps';
+import { APPS, FLOWS, FLOW_INFO, appFlows, usedScreens, type App } from '../../data/apps';
 import { runLabel } from '../../data/queries';
 
 export function getStaticPaths() {
   return APPS.map((app) => ({ params: { id: app.id }, props: { app } }));
 }
 const { app } = Astro.props as { app: App };
-const norms = appNorms(app);
 const flows = appFlows(app);
 const used = usedScreens(app);
-const c = countChecks(app);
-const ICON = { yes: 'check-circle', no: 'x-circle', unknown: 'circle-line' } as const;
-const LABEL = { yes: 'Есть', no: 'Нет', unknown: 'Не дошли или не проверили' } as const;
-const checks = CHECKS[app.jur];
 const jur = JURS[app.jur];
-const groups = [...new Set(checks.map((x) => x.group))];
 const command = `get_app_analysis("${app.id}")`;
 const hasRuns = app.screens.some((s) => s.run !== undefined);
 const firstOf = (fl: string) => app.findings.find((f) => f.flow === fl)?.id;
 const findingFlows = flows.filter((fl) => firstOf(fl));
-const PR = { critical: 0, high: 1, polish: 2 } as const;
-const risks = app.findings.filter((f) => f.verdict === 'counsel').sort((a, b) => PR[a.priority ?? 'polish'] - PR[b.priority ?? 'polish']);
-const works = app.findings.filter((f) => f.verdict === 'exemplary' || f.verdict === 'neutral').sort((a, b) => (a.verdict === 'exemplary' ? -1 : 0) - (b.verdict === 'exemplary' ? -1 : 0));
+// Находки идут по ходу продукта — в порядке, в котором записаны в данных
+const risks = app.findings.filter((f) => f.verdict === 'counsel');
+const works = app.findings.filter((f) => f.verdict === 'exemplary' || f.verdict === 'neutral');
 const unchecked = app.findings.filter((f) => f.verdict === 'unchecked');
 const outside = app.findings.filter((f) => f.verdict === 'outside');
 const tally = {
@@ -37,11 +31,10 @@ const tally = {
   exemplary: works.filter((f) => f.verdict === 'exemplary').length,
   neutral: works.filter((f) => f.verdict === 'neutral').length,
 };
-const lawTags = [...new Set(appNorms(app).map((n) => n.law))];
 const byId = (id: string) => app.findings.find((f) => f.id === id);
 const RANK = { hours: 0, days: 1, project: 2 } as const;
-// «Что исправить первым»: сначала то, что правится за часы
-const quick = [...app.focus.quick].sort((a, b) => RANK[byId(a.finding)?.effort ?? 'project'] - RANK[byId(b.finding)?.effort ?? 'project']);
+// «Что исправить первым»: два самых весомых исправления, от быстрого к долгому
+const first = [...app.focus.first].sort((a, b) => RANK[byId(a.finding)?.effort ?? 'project'] - RANK[byId(b.finding)?.effort ?? 'project']);
 const main = byId(app.focus.main.finding);
 ---
 
@@ -64,10 +57,10 @@ const main = byId(app.focus.main.finding);
         <p class="t-body-m muted">{app.focus.main.text}</p>
         <span class="t-body-s focus__more">К находке →</span>
       </a>
-      <div class="focus__quick">
+      <div class="focus__first">
         <p class="t-caption muted">Что исправить первым</p>
         <ul>
-          {quick.map((q) => (
+          {first.map((q) => (
             <li>
               <a class="t-body-m" href={`#${q.finding}`}>
                 <span>{q.text}</span>
@@ -82,71 +75,6 @@ const main = byId(app.focus.main.finding);
       </div>
     </section>
 
-    {app.caveats && (
-      <section class="caveats" aria-label="Оговорки">
-        <p class="t-caption muted">Прежде чем опираться на находки</p>
-        <ol class="t-body-s">
-          {app.caveats.map((c) => <li>{c}</li>)}
-        </ol>
-      </section>
-    )}
-
-    <details class="tech">
-      <summary class="tech__sum">
-        <span class="t-body-m">Продукт, условия записи и пункты проверки</span>
-        <span class="t-body-s muted">{app.product} · {app.version === 'Не записали' ? `экраны ${app.shots}` : app.version}</span>
-        <Icon name="arrow-down-line" size={20} class="checks__chev" />
-      </summary>
-      <div class="summary">
-      <dl class="facts">
-        <div><dt class="t-caption muted">Продукт</dt><dd class="t-body-m">{app.product}</dd></div>
-        <div><dt class="t-caption muted">{jur.party}</dt><dd class="t-body-m">{app.creditor}</dd></div>
-        <div><dt class="t-caption muted">{jur.legal}</dt><dd class="t-body-m">{app.legal}</dd></div>
-        <div><dt class="t-caption muted">Версия приложения</dt><dd class="t-body-m">{app.version}</dd></div>
-        <div class="facts__wide"><dt class="t-caption muted">Условия записи</dt><dd class="t-body-m">{app.conditions}</dd></div>
-      </dl>
-      <dl class="stats">
-        <div><dt class="t-body-s muted">Экранов</dt><dd class="t-h3">{app.screens.length}</dd></div>
-        <div><dt class="t-body-s muted">Флоу</dt><dd class="t-h3">{flows.length}</dd></div>
-        <div><dt class="t-body-s muted">Норм применимо</dt><dd class="t-h3">{norms.length}</dd></div>
-        <div><dt class="t-body-s muted">Находок</dt><dd class="t-h3">{app.findings.length}</dd></div>
-      </dl>
-
-      <details class="checks">
-        <summary>
-          <span class="t-body-m">Пункты проверки</span>
-          <span class="checks__count t-body-s">
-            <span><Icon name="check-circle" size={20} /> {c.yes}</span>
-            <span><Icon name="x-circle" size={20} /> {c.no}</span>
-            <span><Icon name="circle-line" size={20} /> {c.unknown}</span>
-          </span>
-          <Icon name="arrow-down-line" size={20} class="checks__chev" />
-        </summary>
-        <div class="checks__body">
-          {groups.map((g) => (
-            <div class="checks__group">
-              <p class="t-caption muted">{g}</p>
-              <ul>
-                {checks.map((row, i) => {
-                  if (row.group !== g) return null;
-                  const cell = app.checks[i];
-                  const [mark, note] = Array.isArray(cell) ? cell : [cell, ''];
-                  return (
-                    <li class="t-body-s">
-                      <Icon name={ICON[mark]} size={20} label={LABEL[mark]} class={`mark mark--${mark}`} />
-                      <span>{row.label}{note && <sup>{note}</sup>}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-          {app.notes && <div class="checks__notes t-body-xs muted">{app.notes.map((n) => <p>{n}</p>)}</div>}
-        </div>
-      </details>
-
-      </div>
-    </details>
     </div>
 
     <div data-tabs>
@@ -216,6 +144,60 @@ const main = byId(app.focus.main.finding);
             </ul>
           </section>
         )}
+
+        <details class="report" id="summary">
+          <summary class="report__sum">
+            <span class="t-h4">Итог и как мы снимали</span>
+            <Icon name="arrow-down-line" size={20} class="report__chev" />
+          </summary>
+          <div class="report__body">
+            <div class="report__text">
+              {app.summary.map((p) => <p class="t-body-m">{p}</p>)}
+              <p class="t-body-s"><a href="/method/#verdicts">Как читать вердикты →</a></p>
+            </div>
+
+            <div class="report__block">
+              <p class="t-caption muted">Прогоны</p>
+              <ul class="report__runs">
+                {app.runs.map((r) => (
+                  <li>
+                    <span class="t-body-s report__date">{r.date}{r.version && <span class="muted"> · {r.version}</span>}</span>
+                    <span class="t-body-s muted">{r.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <dl class="report__facts">
+              {app.facts.map((f) => (
+                <div><dt class="t-caption muted">{f.label}</dt><dd class="t-body-s">{f.value}</dd></div>
+              ))}
+            </dl>
+
+            {app.caveats && (
+              <div class="report__block">
+                <p class="t-caption muted">Прежде чем вердикт окончательный</p>
+                <ol class="report__caveats">
+                  {app.caveats.map((c) => (
+                    <li>
+                      <p class="t-body-m">{c.title}</p>
+                      <p class="t-body-s muted">{c.text}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            <nav class="report__toc" aria-label="Находки">
+              {[['Где риск', risks], ['Что работает', works], ['Не проверили', unchecked]].filter(([, l]) => (l as any[]).length).map(([t, l]) => (
+                <div>
+                  <p class="t-caption muted">{t as string}</p>
+                  <ul>{(l as typeof risks).map((f) => <li><a class="t-body-s" href={`#${f.id}`}>{f.title}</a></li>)}</ul>
+                </div>
+              ))}
+            </nav>
+          </div>
+        </details>
       </section>
 
       <section id="panel-screens" role="tabpanel" aria-labelledby="tab-screens" class="panel" hidden>
@@ -298,33 +280,6 @@ const main = byId(app.focus.main.finding);
     flex-direction: column;
     gap: var(--gap-xs);
     margin-bottom: var(--gap-l);
-  }
-  .tech {
-    border-radius: var(--radius-24);
-    background: var(--color-surface-secondary);
-  }
-  .tech__sum {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-8) var(--gap-xs);
-    padding: var(--gap-xs);
-    cursor: pointer;
-    list-style: none;
-  }
-  .tech__sum::-webkit-details-marker {
-    display: none;
-  }
-  .tech__sum :global(.checks__chev) {
-    margin-left: auto;
-    transition: rotate 200ms ease-out;
-  }
-  .tech[open] .tech__sum :global(.checks__chev) {
-    rotate: 180deg;
-  }
-  .tech .summary {
-    padding: 0 var(--gap-xs) var(--gap-xs);
-    margin-bottom: 0;
   }
   .tally {
     display: flex;
@@ -423,54 +378,13 @@ const main = byId(app.focus.main.finding);
   .shot-run {
     display: block;
   }
-  .summary {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap-2xs);
-    margin-bottom: var(--gap-l);
-  }
-  .facts,
-  .stats {
-    display: grid;
-    gap: var(--gap-xs);
-    padding: var(--gap-xs);
-    border-radius: var(--radius-24);
-    background: var(--color-surface-secondary);
-  }
-  .facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .head__jur {
-    margin-top: var(--space-8);
-  }
-  .caveats {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    gap: var(--space-12);
-    padding: var(--gap-s);
-    border-radius: var(--radius-24);
-    background: var(--color-surface-secondary);
-  }
-  .caveats ol {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
-    max-width: 880px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .facts__wide {
-    grid-column: span 2;
-  }
   .focus {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--gap-xs);
   }
   .focus__main,
-  .focus__quick {
+  .focus__first {
     display: flex;
     flex-direction: column;
     gap: var(--space-12);
@@ -505,17 +419,17 @@ const main = byId(app.focus.main.finding);
     margin-top: auto;
     padding-top: var(--space-12);
   }
-  .focus__quick ul {
+  .focus__first ul {
     display: flex;
     flex-direction: column;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .focus__quick li + li {
+  .focus__first li + li {
     border-top: 1px solid var(--color-element-border-2);
   }
-  .focus__quick a {
+  .focus__first a {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -524,15 +438,15 @@ const main = byId(app.focus.main.finding);
     color: inherit;
     text-decoration: none;
   }
-  .focus__quick li:last-child a {
+  .focus__first li:last-child a {
     padding-bottom: 0;
   }
-  .focus__quick :global(.focus__arrow) {
+  .focus__first :global(.focus__arrow) {
     rotate: -90deg;
     flex: none;
     color: var(--color-text-secondary);
   }
-  .focus__quick a:hover {
+  .focus__first a:hover {
     opacity: 0.6;
   }
   @media (max-width: 767px) {
@@ -540,82 +454,115 @@ const main = byId(app.focus.main.finding);
       grid-template-columns: 1fr;
     }
   }
-  .stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .facts div,
-  .stats div {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-  .facts dd,
-  .stats dd {
-    margin: 0;
-  }
-
-  .checks {
-    grid-column: 1 / -1;
+  .report {
+    margin-top: var(--gap-l);
     border-radius: var(--radius-24);
     background: var(--color-surface-secondary);
   }
-  .checks summary {
+  .report__sum {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--gap-xs);
-    padding: var(--gap-2xs) var(--gap-xs);
+    padding: var(--gap-s);
     cursor: pointer;
     list-style: none;
   }
-  .checks summary::-webkit-details-marker {
+  .report__sum::-webkit-details-marker {
     display: none;
   }
-  .checks__count {
-    display: flex;
-    gap: var(--gap-2xs);
-    margin-left: auto;
+  .report__sum:hover .t-h4 {
+    opacity: 0.6;
   }
-  .checks__count span {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-4);
-  }
-  .checks :global(.checks__chev) {
+  .report :global(.report__chev) {
+    flex: none;
     transition: rotate 200ms ease-out;
   }
-  .checks[open] :global(.checks__chev) {
+  .report[open] :global(.report__chev) {
     rotate: 180deg;
   }
-  .checks__body {
+  .report__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-s);
+    padding: 0 var(--gap-s) var(--gap-s);
+  }
+  .report__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    max-width: 880px;
+  }
+  .report__text a,
+  .report__toc a {
+    color: inherit;
+  }
+  .report__text a:hover,
+  .report__toc a:hover {
+    opacity: 0.6;
+  }
+  .report__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+  .report__runs,
+  .report__caveats,
+  .report__toc ul {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .report__runs li {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--space-4) var(--gap-xs);
+    padding-block: var(--space-12);
+    border-top: 1px solid var(--color-element-border-2);
+  }
+  .report__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--gap-xs);
-    padding: 0 var(--gap-xs) var(--gap-xs);
+    margin: 0;
   }
-  .checks__group {
+  .report__facts div {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-3xs);
+    gap: var(--space-4);
   }
-  .checks__group ul {
+  .report__facts dd {
+    margin: 0;
+  }
+  .report__caveats {
+    gap: var(--gap-xs);
+    max-width: 880px;
+    counter-reset: cav;
+  }
+  .report__caveats li {
     display: flex;
     flex-direction: column;
-    gap: var(--gap-3xs);
+    gap: var(--space-4);
+    counter-increment: cav;
   }
-  .checks__group li {
+  .report__caveats li > .t-body-m::before {
+    content: counter(cav) '. ';
+  }
+  .report__toc {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap-xs);
+  }
+  .report__toc div {
     display: flex;
+    flex-direction: column;
     gap: var(--space-8);
   }
-  .checks__notes {
-    grid-column: 1 / -1;
+  .report__toc ul {
+    gap: var(--space-8);
   }
-  :global(.mark--no) {
-    color: var(--color-text-secondary);
-  }
-  :global(.mark--unknown) {
-    color: var(--color-element-border-2);
-  }
-
 
   .tabs {
     margin-bottom: var(--gap-xs);
@@ -659,10 +606,7 @@ const main = byId(app.focus.main.finding);
   }
 
   @media (max-width: 1023px) {
-    .summary {
-      grid-template-columns: 1fr;
-    }
-    .checks__body {
+    .report__facts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .grid {
@@ -670,14 +614,11 @@ const main = byId(app.focus.main.finding);
     }
   }
   @media (max-width: 767px) {
-    .facts,
-    .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .report__facts,
+    .report__toc {
+      grid-template-columns: 1fr;
     }
-    .facts__wide {
-      grid-column: 1 / -1;
-    }
-    .checks__body {
+    .report__runs li {
       grid-template-columns: 1fr;
     }
     .grid {
