@@ -1,0 +1,33 @@
+---
+/**
+ * Tabs — пилюля element/container с табами Figma «Tab» (иконка 32 + Body/Small). Активный таб — плашка element/elevated,
+ * она переезжает к выбранному табу пружиной. tabs: [{ id, label, icon, href?, disabled? }]. panel — id панели для data-tab.
+ */
+import Icon, { type IconName } from './Icon.astro';
+interface T { id: string; label: string; icon?: IconName; href?: string; disabled?: boolean; iconOnly?: boolean; title?: string }
+interface Props { tabs: T[]; active: string; name: string; class?: string; label?: string }
+const { tabs, active, name, class: className, label } = Astro.props;
+---
+<div class:list={['tabs', className]} role="tablist" aria-label={label} data-tabs={name}>
+  <span class="tabs__pill" aria-hidden="true"></span>
+  {tabs.map((t) => {
+    const El = t.href && !t.disabled ? 'a' : 'button';
+    return (
+      <El
+        class:list={['tab', t.iconOnly && 'tab--icon', t.id === active && 'is-active']}
+        role="tab"
+        aria-selected={String(t.id === active)}
+        aria-disabled={t.disabled ? 'true' : undefined}
+        disabled={El === 'button' && t.disabled ? true : undefined}
+        href={El === 'a' ? t.href : undefined}
+        type={El === 'button' ? 'button' : undefined}
+        data-tab={t.id}
+        title={t.title ?? (t.iconOnly ? t.label : undefined)}
+        aria-label={t.iconOnly ? t.label : undefined}
+      >
+        {t.icon && <span class="tab__icon"><Icon name={t.icon} size={32} /></span>}
+        {!t.iconOnly && <span class="tab__label t-body-s">{t.label}</span>}
+      </El>
+    );
+  })}
+</div>

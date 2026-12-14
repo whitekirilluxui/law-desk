@@ -1,628 +1,355 @@
 ---
+/**
+ * Разбор приложения — Figma «Приложение · Tuyo · сводка» (вкладка «Разбор»), «… · экраны» (вкладка «Экраны»)
+ * и «… · экран в разборе / без разбора» (просмотр экрана на весь экран).
+ * Логика 1 в 1 с lab.module.agency: сводка, «Где есть риск», «Что работает», «Заметили по пути», «Как мы снимали?».
+ */
 import Base from '../../layouts/Base.astro';
-import Crumbs from '../../components/Crumbs.astro';
-import Phone from '../../components/Phone.astro';
+import Header from '../../components/Header.astro';
+import Tabs from '../../components/Tabs.astro';
+import Tag from '../../components/Tag.astro';
+import Label from '../../components/Label.astro';
+import Priority from '../../components/Priority.astro';
+import Effort from '../../components/Effort.astro';
+import Chip from '../../components/Chip.astro';
 import Icon from '../../components/Icon.astro';
-import Button from '../../components/Button.astro';
-import FindingBlock from '../../components/FindingBlock.astro';
-import Level from '../../components/Level.astro';
-import { JURS } from '../../data/jurisdictions';
-import { APPS, FLOWS, FLOW_INFO, appFlows, usedScreens, type App } from '../../data/apps';
-import { runLabel } from '../../data/queries';
+import AppIcon from '../../components/AppIcon.astro';
+import FindingView from '../../components/FindingView.astro';
+import { APPS, FLOWS, usedScreens, type App, type Finding } from '../../data/apps';
+import { LAWS, lawsOfApp, runGroups, scenariosOf, runLabel, plural } from '../../data/queries';
 
 export function getStaticPaths() {
   return APPS.map((app) => ({ params: { id: app.id }, props: { app } }));
 }
 const { app } = Astro.props as { app: App };
-const flows = appFlows(app);
-const used = usedScreens(app);
-const jur = JURS[app.jur];
-const command = `get_app_analysis("${app.id}")`;
-const hasRuns = app.screens.some((s) => s.run !== undefined);
-const firstOf = (fl: string) => app.findings.find((f) => f.flow === fl)?.id;
-const findingFlows = flows.filter((fl) => firstOf(fl));
-// Находки идут по ходу продукта — в порядке, в котором записаны в данных
+const FLAG = { ru: 'flag-ru', eu: 'flag-eu', uk: 'flag-uk', uz: 'flag-uz' } as const;
+
 const risks = app.findings.filter((f) => f.verdict === 'counsel');
 const works = app.findings.filter((f) => f.verdict === 'exemplary' || f.verdict === 'neutral');
-const unchecked = app.findings.filter((f) => f.verdict === 'unchecked');
-const outside = app.findings.filter((f) => f.verdict === 'outside');
-const tally = {
-  counsel: risks.length,
-  exemplary: works.filter((f) => f.verdict === 'exemplary').length,
-  neutral: works.filter((f) => f.verdict === 'neutral').length,
-};
+const notes = app.findings.filter((f) => f.verdict === 'outside' || f.verdict === 'unchecked');
+const tally = [
+  { label: 'обсудить с юристом', value: risks.length, tone: 'error', icon: 'exclamation-triangle' },
+  { label: 'лучше, чем требует норма', value: app.findings.filter((f) => f.verdict === 'exemplary').length, tone: 'success', icon: 'check-circle' },
+  { label: 'норма выполнена', value: app.findings.filter((f) => f.verdict === 'neutral').length, tone: 'muted', icon: 'check' },
+] as const;
 const byId = (id: string) => app.findings.find((f) => f.id === id);
 const RANK = { hours: 0, days: 1, project: 2 } as const;
-// «Что исправить первым»: два самых весомых исправления, от быстрого к долгому
 const first = [...app.focus.first].sort((a, b) => RANK[byId(a.finding)?.effort ?? 'project'] - RANK[byId(b.finding)?.effort ?? 'project']);
-const main = byId(app.focus.main.finding);
+const mainQ = `${app.focus.main.title.replace(/[.\s]+$/, '')}. ${app.focus.main.text}`;
+const laws = lawsOfApp(app);
+
+const screenById = new Map(app.screens.map((s) => [s.id, s]));
+const used = usedScreens(app);
+const findingOfScreen = new Map<string, Finding>();
+for (const f of app.findings) for (const s of f.screens) if (!findingOfScreen.has(s)) findingOfScreen.set(s, f);
+
+const scenarios = scenariosOf(app);
+const groups = runGroups(app);
+const runDate = (run?: number) => (run === undefined ? 0 : (() => {
+  const d = app.runs[run]?.date.match(/(\d{1,2})\.(\d{2})\.(\d{4})\s*$/);
+  return d ? Number(`${d[3]}${d[2]}${d[1].padStart(2, '0')}`) : 0;
+})());
+// «Новейшие по сценарию»: в каждом сценарии — экраны самого свежего прогона, где этот сценарий снимали
+const latestRunOf = Object.fromEntries(
+  scenarios.map((sc) => {
+    const runs = [...new Set(sc.screens.map((s) => s.run))];
+    runs.sort((a, b) => runDate(b) - runDate(a));
+    return [sc.id, runs[0]];
+  }),
+);
+const groupOfRun = (run?: number) => groups.find((g) => run !== undefined && g.runs.includes(run))?.key ?? 'none';
+
+const viewerData = Object.fromEntries(
+  app.screens.map((s) => {
+    const f = findingOfScreen.get(s.id);
+    return [s.id, { c: s.caption, m: `${runLabel(app, s.run)} · ${FLOWS[s.flow]}`, f: f?.id ?? null }];
+  }),
+);
+const shotsTotal = app.screens.length;
+const crumbs = [{ label: 'Приложения', href: '/#apps-title' }, { label: app.name, icon: app.logo }];
 ---
 
-<Base title={`${app.name} — ${app.product}: анализ по нормам`}>
-  <main class="container">
-    <div class="head">
-      <Crumbs items={[{ label: app.name }]} />
-      <img class="app-logo head__logo" src={app.logo} alt="" width="64" height="64" />
-      <h1 class="t-h3">{app.name}</h1>
-      <p class="t-body-m muted head__about">{app.about}</p>
-      <p class="t-body-s muted">{jur.name} · {app.screens.length} экранов · {app.findings.length} находок · экраны {app.shots}</p>
-    </div>
+<Base title={`${app.name} — разбор по законам · Module Lab`} description={app.about}>
+  <main data-app={app.id}>
+    <section class="hero hero--app">
+      <Header crumbs={crumbs} />
+      <div class="intro">
+        <div class="intro__heading">
+          <div class="app-title">
+            <AppIcon src={app.logo} size={56} />
+            <h1 class="t-h2">{app.name}</h1>
+          </div>
+          <p class="t-body-m c-secondary">{app.about}</p>
+        </div>
+        <Tabs
+          name="app"
+          active="analysis"
+          label="Разделы разбора"
+          tabs={[
+            { id: 'analysis', label: 'Разбор', icon: 'scales' },
+            { id: 'screens', label: `Экраны ${shotsTotal}`, icon: 'smartphone' },
+          ]}
+        />
+      </div>
 
-
-    <div class="overview">
-    <section class="focus" aria-label="Главное в анализе">
-      <a class="focus__main" href={`#${app.focus.main.finding}`}>
-        <p class="t-caption muted focus__label">Главный вопрос<Level priority={main?.priority} effort={main?.effort} /></p>
-        <p class="t-h4">{app.focus.main.title}</p>
-        <p class="t-body-m muted">{app.focus.main.text}</p>
-        <span class="t-body-s focus__more">К находке →</span>
-      </a>
-      <div class="focus__first">
-        <p class="t-caption muted">Что исправить первым</p>
-        <ul>
-          {first.map((q) => (
-            <li>
-              <a class="t-body-m" href={`#${q.finding}`}>
-                <span>{q.text}</span>
-                <span class="focus__end">
-                  <Level effort={byId(q.finding)?.effort} />
-                  <Icon name="arrow-down-line" size={16} class="focus__arrow" />
-                </span>
-              </a>
-            </li>
+      <section class="summary" aria-label="Сводка разбора" data-panel="analysis">
+        <div class="summary__col summary__metrics">
+          {tally.map((t) => (
+            <div class="metric">
+              <p class="t-caption c-secondary">{t.label}</p>
+              <p class:list={['metric__value', `metric__value--${t.tone}`]}>
+                <span class="t-h3">{t.value}</span>
+                <Icon name={t.icon} />
+              </p>
+            </div>
           ))}
-        </ul>
+        </div>
+        <span class="summary__divider" aria-hidden="true"></span>
+        <div class="summary__col">
+          <p class="t-caption c-secondary">Законы в разборе</p>
+          <div class="summary__tags">
+            {laws.map((l) => <Tag icon={FLAG[LAWS[l].jur]} href={`/laws/${l}/`}>{LAWS[l].tag}</Tag>)}
+          </div>
+        </div>
+        <span class="summary__divider" aria-hidden="true"></span>
+        <div class="summary__col">
+          <p class="t-caption c-secondary">Главный вопрос</p>
+          <p class="t-body-m">{mainQ}</p>
+        </div>
+        <span class="summary__divider" aria-hidden="true"></span>
+        <div class="summary__col">
+          <p class="t-caption c-secondary">Что исправить первым</p>
+          <ul class="actions">
+            {first.map((q) => {
+              const f = byId(q.finding);
+              return (
+                <li>
+                  <a class="action" href={`#${q.finding}`}>
+                    <span class="action__content">
+                      <span class="t-body-m">{q.text}</span>
+                      {f?.effort && <Effort type={f.effort} />}
+                    </span>
+                    <Icon name="arrow-up-right" class="action__arrow" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+    </section>
+
+    <!-- Вкладка «Разбор» -->
+    <section class="content" data-panel="analysis">
+      <div class="columns">
+        <div class="findings">
+          {risks.length > 0 && (
+            <div class="section-head" id="risks">
+              <h2 class="t-h3">Где есть риск</h2>
+              <p class="t-body-m c-secondary">Стоит обсудить с юристом: на каждом из этих экранов приложение расходится с нормой, как мы её читаем</p>
+            </div>
+          )}
+          {risks.map((f, i) => (
+            <>
+              {i > 0 && <hr class="divider" />}
+              <FindingView f={f} app={app} />
+            </>
+          ))}
+
+          {works.length > 0 && (
+            <>
+              <hr class="divider" />
+              <div class="section-head" id="works">
+                <h2 class="t-h3">Что работает</h2>
+                <p class="t-body-m c-secondary">Требование выполнено, а где-то сделано лучше, чем просит норма</p>
+              </div>
+              {works.map((f, i) => (
+                <>
+                  {i > 0 && <hr class="divider" />}
+                  <FindingView f={f} app={app} />
+                </>
+              ))}
+            </>
+          )}
+
+          {notes.length > 0 && (
+            <>
+              <hr class="divider" />
+              <div class="noticed" id="noticed">
+                <div class="section-head section-head--side">
+                  <h2 class="t-h3">Заметили по пути</h2>
+                  <p class="t-body-m c-secondary">Вне закона, но продукту стоит посмотреть</p>
+                </div>
+                <div class="noticed__list">
+                  {notes.map((f) => (
+                    <div class="note" id={f.id}>
+                      <Label tone="default" icon={f.verdict === 'unchecked' ? 'exclamation-circle' : 'bug'} as="h3">{f.title}</Label>
+                      <p class="t-body-s c-secondary indent">{f.saw}{f.means ? ` ${f.means}` : ''}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          <hr class="divider" />
+          <section class="report" data-collapse>
+            <div class="report__head">
+              <h2 class="t-h3">Как мы снимали?</h2>
+              <button class="icon-btn report__toggle" type="button" aria-expanded="true" aria-controls="report-body" aria-label="Свернуть" data-collapse-toggle>
+                <Icon name="chevron-up" />
+              </button>
+            </div>
+            <div class="report__body" id="report-body" data-collapse-body>
+              <div class="report__inner">
+                <div class="report__card">
+                  <div class="app-title app-title--s">
+                    <AppIcon src={app.logo} size={32} />
+                    <p class="t-h5">{app.name}</p>
+                  </div>
+                  <div class="report__summary">{app.summary.map((p) => <p class="t-body-s c-secondary">{p}</p>)}</div>
+                  <hr class="divider divider--primary" />
+                  <dl class="facts">
+                    {app.facts.slice(0, 4).map((x) => (
+                      <div class="fact"><dt class="t-caption">{x.label}</dt><dd class="t-body-xs c-secondary">{x.value}</dd></div>
+                    ))}
+                  </dl>
+                </div>
+                <div class="report__side">
+                  <div class="report__block">
+                    <Label icon="history">Прогоны</Label>
+                    <ul class="report__list indent">
+                      {app.runs.map((r) => (
+                        <li><p class="t-caption">{[r.date, r.version].filter(Boolean).join(' · ')}</p><p class="t-body-xs c-secondary">{r.note}</p></li>
+                      ))}
+                    </ul>
+                  </div>
+                  {app.facts.length > 4 && (
+                    <>
+                      <hr class="divider divider--primary" />
+                      <div class="report__block">
+                        <Label icon="seal-check">{app.jur === 'ru' ? 'Кредитор и закон' : 'Лицензии и права'}</Label>
+                        <ul class="report__list indent">
+                          {app.facts.slice(4).map((x) => (
+                            <li><p class="t-body-s c-secondary">{x.label}</p><p class="t-body-xs">{x.value}</p></li>
+                          ))}
+                        </ul>
+                      </div>
+                    </>
+                  )}
+                  {app.caveats?.length && (
+                    <>
+                      <hr class="divider divider--primary" />
+                      <div class="report__block">
+                        <Label icon="exclamation-circle">Прежде чем вердикт окончательный</Label>
+                        <ul class="report__list indent">
+                          {app.caveats.map((c) => (
+                            <li><p class="t-body-s">{c.title}</p><p class="t-body-xs c-secondary">{c.text}</p></li>
+                          ))}
+                        </ul>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="sidebar" aria-label="Оглавление разбора">
+          <div class="sidebar__card" data-spy>
+            {risks.length > 0 && (
+              <div class="sidebar__group">
+                <Label tone="critical" icon="exclamation-triangle">Где есть риск</Label>
+                <ul class="links">{risks.map((f) => <li><a class="t-body-s" href={`#${f.id}`} data-spy-link={f.id}>{f.title}</a></li>)}</ul>
+              </div>
+            )}
+            {risks.length > 0 && works.length > 0 && <hr class="divider" />}
+            {works.length > 0 && (
+              <div class="sidebar__group">
+                <Label tone="success" icon="check-circle">Что работает</Label>
+                <ul class="links">{works.map((f) => <li><a class="t-body-s" href={`#${f.id}`} data-spy-link={f.id}>{f.title}</a></li>)}</ul>
+              </div>
+            )}
+          </div>
+        </aside>
       </div>
     </section>
 
-    </div>
-
-    <div data-tabs>
-      <div class="tabs t-button-s" role="tablist" aria-label="Разделы">
-        <button role="tab" id="tab-analysis" aria-controls="panel-analysis" data-hash="analysis" aria-selected="true">Анализ</button>
-        <button role="tab" id="tab-screens" aria-controls="panel-screens" data-hash="screens" aria-selected="false" tabindex="-1">Экраны · {app.screens.length}</button>
-      </div>
-
-      <section id="panel-analysis" role="tabpanel" aria-labelledby="tab-analysis" class="panel">
-        <nav class="an-bar t-body-s" aria-label="Находки по сценариям">
-          <span class="an-bar__count"><b>{tally.counsel}</b> к юристу<span class="muted"> · {tally.exemplary + tally.neutral} работает</span></span>
-          <span class="an-bar__flows">
-            {findingFlows.map((fl) => (
-              <a href={`#${firstOf(fl)}`} title={FLOWS[fl]} aria-label={FLOWS[fl]}><Icon name={FLOW_INFO[fl].icon as any} size={18} /></a>
-            ))}
-          </span>
-        </nav>
-        <dl class="tally">
-          <div><dt class="t-caption muted">Обсудить с юристом</dt><dd class="t-h3">{tally.counsel}</dd></div>
-          <div><dt class="t-caption muted">Лучше, чем требует норма</dt><dd class="t-h3">{tally.exemplary}</dd></div>
-          <div><dt class="t-caption muted">Требование выполнено</dt><dd class="t-h3">{tally.neutral}</dd></div>
-        </dl>
-        <p class="t-body-xs muted tally__note">
-          Мы не пишем, что приложение нарушает закон, — это решает регулятор или суд. Вердикт говорит, что мы сделали бы на своём ревью. <a href="/method/#verdicts">Как читать вердикты →</a>
-        </p>
-
-        {risks.length > 0 && (
-          <section class="group" aria-labelledby="g-risks">
-            <div class="group__head">
-              <h2 class="t-h3" id="g-risks">Где риск</h2>
-              <p class="t-body-s muted">Стоит обсудить с юристом: на каждом из этих экранов приложение расходится с нормой, как мы её читаем.</p>
-            </div>
-            {risks.map((f) => <FindingBlock app={app} finding={f} />)}
-          </section>
-        )}
-        {works.length > 0 && (
-          <section class="group" aria-labelledby="g-works">
-            <div class="group__head">
-              <h2 class="t-h3" id="g-works">Что работает</h2>
-              <p class="t-body-s muted">Требование выполнено, а где-то сделано лучше, чем просит норма.</p>
-            </div>
-            {works.map((f) => <FindingBlock app={app} finding={f} />)}
-          </section>
-        )}
-        {unchecked.length > 0 && (
-          <section class="group" aria-labelledby="g-unchecked">
-            <div class="group__head">
-              <h2 class="t-h3" id="g-unchecked">Не проверили</h2>
-              <p class="t-body-s muted">До этих экранов не дошли — в каждой находке сказано почему.</p>
-            </div>
-            {unchecked.map((f) => <FindingBlock app={app} finding={f} />)}
-          </section>
-        )}
-        {outside.length > 0 && (
-          <section class="group" aria-labelledby="g-outside">
-            <div class="group__head">
-              <h2 class="t-h3" id="g-outside">Заметили по пути</h2>
-              <p class="t-body-s muted">Вне закона, но продукту стоит посмотреть.</p>
-            </div>
-            <ul class="notes">
-              {outside.map((f) => (
-                <li id={f.id}>
-                  <h3 class="t-body-l">{f.title}</h3>
-                  <p class="t-body-s muted">{f.saw} {f.means}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        <details class="report" id="summary">
-          <summary class="report__sum">
-            <span class="t-h4">Итог и как мы снимали</span>
-            <Icon name="arrow-down-line" size={20} class="report__chev" />
-          </summary>
-          <div class="report__body">
-            <div class="report__text">
-              {app.summary.map((p) => <p class="t-body-m">{p}</p>)}
-              <p class="t-body-s"><a href="/method/#verdicts">Как читать вердикты →</a></p>
-            </div>
-
-            <div class="report__block">
-              <p class="t-caption muted">Прогоны</p>
-              <ul class="report__runs">
-                {app.runs.map((r) => (
-                  <li>
-                    <span class="t-body-s report__date">{r.date}{r.version && <span class="muted"> · {r.version}</span>}</span>
-                    <span class="t-body-s muted">{r.note}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <dl class="report__facts">
-              {app.facts.map((f) => (
-                <div><dt class="t-caption muted">{f.label}</dt><dd class="t-body-s">{f.value}</dd></div>
-              ))}
-            </dl>
-
-            {app.caveats && (
-              <div class="report__block">
-                <p class="t-caption muted">Прежде чем вердикт окончательный</p>
-                <ol class="report__caveats">
-                  {app.caveats.map((c) => (
-                    <li>
-                      <p class="t-body-m">{c.title}</p>
-                      <p class="t-body-s muted">{c.text}</p>
-                    </li>
-                  ))}
-                </ol>
+    <!-- Вкладка «Экраны» -->
+    <section class="content" data-panel="screens" hidden>
+      <div class="columns">
+        <div class="shots" data-shots>
+          <div class="runs" role="group" aria-label="Прогон">
+            <Chip label="Новейшие" caption="по сценарию" value="latest" active />
+            {groups.map((g) => <Chip label={g.label} caption={g.caption} value={g.key} />)}
+          </div>
+          {scenarios.map((sc) => (
+            <section class="scenario" id={`sc-${sc.id}`} data-scenario={sc.id}>
+              <div class="scenario__title">
+                <h2 class="t-h3">{sc.title}</h2>
+                <p class="t-body-s c-secondary" data-count>{plural(sc.screens.length, 'экран', 'экрана', 'экранов')}</p>
               </div>
-            )}
-
-            <nav class="report__toc" aria-label="Находки">
-              {[['Где риск', risks], ['Что работает', works], ['Не проверили', unchecked]].filter(([, l]) => (l as any[]).length).map(([t, l]) => (
-                <div>
-                  <p class="t-caption muted">{t as string}</p>
-                  <ul>{(l as typeof risks).map((f) => <li><a class="t-body-s" href={`#${f.id}`}>{f.title}</a></li>)}</ul>
-                </div>
-              ))}
-            </nav>
-          </div>
-        </details>
-      </section>
-
-      <section id="panel-screens" role="tabpanel" aria-labelledby="tab-screens" class="panel" hidden>
-        {hasRuns && (
-          <div class="tabs t-button-s runs" role="group" aria-label="Прогон" data-runs>
-            <button type="button" data-run="latest" aria-pressed="true">Новейшие по сценарию</button>
-            <button type="button" data-run="all" aria-pressed="false">Все прогоны</button>
-            {app.runs.map((r, i) => <button type="button" data-run={i} aria-pressed="false">{runLabel(app, i)}</button>)}
-          </div>
-        )}
-        <p class="t-body-s muted legend"><span class="dot" aria-hidden="true"></span> — экран использован в анализе. Экран открывается на весь экран по клику.</p>
-        {flows.map((fl) => {
-          const list = app.screens.filter((s) => s.flow === fl);
-          const last = Math.max(...list.map((s) => s.run ?? 0));
-          return (
-            <div class="flow" data-flow>
-              <h2 class="t-h4">{FLOWS[fl]} <span class="muted">· <span data-count>{list.length}</span></span></h2>
-              <ul class="grid">
-                {list.map((s) => (
-                  <li data-run={s.run ?? 'all'} data-latest={String((s.run ?? 0) === last)}>
-                    <figure>
-                      <Phone id={s.id} alt={`${app.name}: ${s.caption}`} zoom caption={`${app.name}: ${s.caption}`} meta={runLabel(app, s.run)} />
-                      <figcaption class="t-body-xs">
-                        {used.has(s.id) && <span class="dot" aria-label="Использован в анализе" />}
-                        {s.caption}
-                        {hasRuns && <span class="muted shot-run">{runLabel(app, s.run)}</span>}
-                      </figcaption>
-                    </figure>
+              <ul class="shot-grid">
+                {sc.screens.map((s) => (
+                  <li
+                    class="shot"
+                    data-shot={s.id}
+                    data-group={groupOfRun(s.run)}
+                    data-latest={String(s.run === latestRunOf[sc.id])}
+                  >
+                    <button class="shot__screen" type="button" data-open={s.id} aria-label={`Открыть экран: ${s.caption}`}>
+                      <img src={`/screens/${s.id}.webp`} alt="" width="189" height="411" loading="lazy" decoding="async" />
+                    </button>
+                    <p class="shot__caption t-body-xs c-secondary">
+                      {s.caption}
+                      {used.has(s.id) && <span class="in-review" tabindex="0" role="img" aria-label="Экран есть в разборе" data-tip="Экран есть в разборе"></span>}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+        <aside class="sidebar" aria-label="Сценарии">
+          <div class="sidebar__card">
+            <div class="sidebar__group">
+              <p class="t-caption c-secondary">Сценарии</p>
+              <ul class="links links--counts">
+                {scenarios.map((sc) => (
+                  <li data-link-scenario={sc.id}>
+                    <a class="t-body-s" href={`#sc-${sc.id}`} data-spy-link={`sc-${sc.id}`}><span>{sc.title}</span><span class="c-tertiary" data-count-short>{sc.screens.length}</span></a>
                   </li>
                 ))}
               </ul>
             </div>
-          );
-        })}
-      </section>
-    </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Просмотр экрана — Figma «Screen viewer» -->
+    <dialog class="viewer" tabindex="-1" aria-label="Экран" data-viewer>
+      <p class="viewer__counter t-caption-s c-secondary" data-viewer-counter>1 / 1</p>
+      <div class="viewer__preview">
+        <div class="viewer__screen"><img alt="" width="314" height="682" data-viewer-img /></div>
+        <div class="viewer__info">
+          <p class="t-body-m" data-viewer-caption></p>
+          <p class="viewer__meta t-caption-s c-secondary">
+            <span data-viewer-meta></span>
+            <span data-viewer-review hidden>·</span>
+            <a class="viewer__link c-info" href="#" data-viewer-review hidden>В разборе</a>
+          </p>
+        </div>
+      </div>
+      <div class="viewer__nav">
+        <div class="viewer__arrows">
+          <button class="icon-btn" type="button" aria-label="Предыдущий экран" data-viewer-prev><Icon name="chevron-left" /></button>
+          <button class="icon-btn" type="button" aria-label="Следующий экран" data-viewer-next><Icon name="chevron-right" /></button>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Закрыть" data-viewer-close><Icon name="x" /></button>
+      </div>
+    </dialog>
+    <script type="application/json" data-viewer-data set:html={JSON.stringify(viewerData)} />
   </main>
-  <Button class="mcp-fab" data-copy={command}>Скопировать для MCP</Button>
 </Base>
-
-<script>
-  // Переключатель прогонов во вкладке «Экраны»
-  const group = document.querySelector<HTMLElement>('[data-runs]');
-  if (group) {
-    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
-    const apply = (run: string) => {
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.run === run)));
-      document.querySelectorAll<HTMLElement>('#panel-screens li[data-run]').forEach((li) => {
-        li.hidden = run === 'latest' ? li.dataset.latest !== 'true' : run !== 'all' && li.dataset.run !== run;
-      });
-      document.querySelectorAll<HTMLElement>('#panel-screens [data-flow]').forEach((f) => {
-        const n = f.querySelectorAll('li[data-run]:not([hidden])').length;
-        f.hidden = n === 0;
-        const c = f.querySelector('[data-count]');
-        if (c) c.textContent = String(n);
-      });
-    };
-    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.run ?? 'all')));
-    apply('latest');
-  }
-</script>
-
-<style>
-  .head {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--gap-3xs);
-    padding-block: var(--gap-s) var(--gap-l);
-  }
-  .head__logo {
-    margin-block: var(--gap-xs) var(--space-4);
-  }
-  .head__about {
-    max-width: 880px;
-  }
-
-  .overview {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-xs);
-    margin-bottom: var(--gap-l);
-  }
-  .tally {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--gap-l);
-    margin: var(--gap-xs) 0 0;
-  }
-  .tally div {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: var(--space-4);
-  }
-  .tally dd {
-    margin: 0;
-  }
-  .tally__note {
-    max-width: 720px;
-    margin-top: var(--space-12);
-  }
-  .tally__note a {
-    color: inherit;
-  }
-  .group {
-    margin-top: var(--gap-l);
-  }
-  .group__head {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    max-width: 720px;
-    margin-bottom: var(--gap-xs);
-  }
-  .notes {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap-xs);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .notes li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    padding: var(--gap-s);
-    border-radius: var(--radius-24);
-    background: var(--color-surface-secondary);
-    scroll-margin-top: 88px;
-  }
-  @media (max-width: 767px) {
-    .notes {
-      grid-template-columns: 1fr;
-    }
-  }
-  .an-bar {
-    position: sticky;
-    top: var(--gap-2xs);
-    z-index: 5;
-    display: flex;
-    width: fit-content;
-    max-width: 100%;
-    align-items: center;
-    gap: var(--space-8) var(--gap-xs);
-    margin-bottom: var(--gap-xs);
-    padding: var(--space-8) var(--gap-xs);
-    border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--color-surface-primary) 86%, transparent);
-    backdrop-filter: blur(16px);
-    box-shadow: 0 4px 24px rgb(0 0 0 / 8%);
-  }
-  .an-bar b {
-    font-weight: 700;
-  }
-  .an-bar__flows {
-    display: flex;
-    gap: var(--space-4);
-    padding-left: var(--gap-2xs);
-    border-left: 1px solid var(--color-element-border-2);
-  }
-  .an-bar__flows a {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-full);
-    color: var(--color-text-secondary);
-    text-decoration: none;
-    transition: opacity 150ms ease-out;
-  }
-  .an-bar__flows a:hover {
-    opacity: 0.6;
-  }
-  .runs {
-    margin-bottom: var(--gap-xs);
-  }
-  .shot-run {
-    display: block;
-  }
-  .focus {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--gap-xs);
-  }
-  .focus__main,
-  .focus__first {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
-    padding: var(--gap-s);
-    border-radius: var(--radius-24);
-    background: var(--color-surface-secondary);
-  }
-  .focus__main {
-    color: inherit;
-    text-decoration: none;
-    transition: opacity 150ms ease-out;
-  }
-  .focus__main:hover .t-h4 {
-    opacity: 0.6;
-  }
-  .focus__main .t-h4 {
-    margin-top: var(--space-4);
-  }
-  .focus__label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-8) var(--space-12);
-  }
-  .focus__end {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-12);
-    flex: none;
-  }
-  .focus__more {
-    margin-top: auto;
-    padding-top: var(--space-12);
-  }
-  .focus__first ul {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .focus__first li + li {
-    border-top: 1px solid var(--color-element-border-2);
-  }
-  .focus__first a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-16);
-    padding-block: var(--space-12);
-    color: inherit;
-    text-decoration: none;
-  }
-  .focus__first li:last-child a {
-    padding-bottom: 0;
-  }
-  .focus__first :global(.focus__arrow) {
-    rotate: -90deg;
-    flex: none;
-    color: var(--color-text-secondary);
-  }
-  .focus__first a:hover {
-    opacity: 0.6;
-  }
-  @media (max-width: 767px) {
-    .focus {
-      grid-template-columns: 1fr;
-    }
-  }
-  .report {
-    margin-top: var(--gap-l);
-    border-radius: var(--radius-24);
-    background: var(--color-surface-secondary);
-  }
-  .report__sum {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--gap-xs);
-    padding: var(--gap-s);
-    cursor: pointer;
-    list-style: none;
-  }
-  .report__sum::-webkit-details-marker {
-    display: none;
-  }
-  .report__sum:hover .t-h4 {
-    opacity: 0.6;
-  }
-  .report :global(.report__chev) {
-    flex: none;
-    transition: rotate 200ms ease-out;
-  }
-  .report[open] :global(.report__chev) {
-    rotate: 180deg;
-  }
-  .report__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-s);
-    padding: 0 var(--gap-s) var(--gap-s);
-  }
-  .report__text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
-    max-width: 880px;
-  }
-  .report__text a,
-  .report__toc a {
-    color: inherit;
-  }
-  .report__text a:hover,
-  .report__toc a:hover {
-    opacity: 0.6;
-  }
-  .report__block {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
-  }
-  .report__runs,
-  .report__caveats,
-  .report__toc ul {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .report__runs li {
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: var(--space-4) var(--gap-xs);
-    padding-block: var(--space-12);
-    border-top: 1px solid var(--color-element-border-2);
-  }
-  .report__facts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gap-xs);
-    margin: 0;
-  }
-  .report__facts div {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-  .report__facts dd {
-    margin: 0;
-  }
-  .report__caveats {
-    gap: var(--gap-xs);
-    max-width: 880px;
-    counter-reset: cav;
-  }
-  .report__caveats li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    counter-increment: cav;
-  }
-  .report__caveats li > .t-body-m::before {
-    content: counter(cav) '. ';
-  }
-  .report__toc {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--gap-xs);
-  }
-  .report__toc div {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-  }
-  .report__toc ul {
-    gap: var(--space-8);
-  }
-
-  .tabs {
-    margin-bottom: var(--gap-xs);
-  }
-  .panel {
-    padding-bottom: var(--gap-l);
-  }
-
-  .legend {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    margin-bottom: var(--gap-xs);
-  }
-  .dot {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 8px;
-    height: 8px;
-    margin-right: var(--space-6);
-    border-radius: var(--radius-full);
-    background: var(--color-element-success);
-    vertical-align: 1px;
-  }
-  .flow {
-    padding-block: var(--gap-s);
-    border-top: 1px solid var(--color-element-border-2);
-  }
-  .flow h2 {
-    margin-bottom: var(--gap-xs);
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--gap-xs) var(--gap-2xs);
-  }
-  .grid figure {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-  }
-
-  @media (max-width: 1023px) {
-    .report__facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 767px) {
-    .report__facts,
-    .report__toc {
-      grid-template-columns: 1fr;
-    }
-    .report__runs li {
-      grid-template-columns: 1fr;
-    }
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-</style>

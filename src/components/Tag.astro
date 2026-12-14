@@ -1,0 +1,10 @@
+---
+/** Tag — Figma «Tag»: M (Caption/Mono S, текст primary) и S (Caption/Mono XS, secondary). Иконка или флаг 20 px слева. */
+import Icon, { type IconName } from './Icon.astro';
+interface Props { size?: 'm' | 's'; icon?: IconName; href?: string; class?: string }
+const { size = 'm', icon, href, class: className } = Astro.props;
+const T = href ? 'a' : 'span';
+---
+<T class:list={['tag', `tag--${size}`, size === 'm' ? 't-caption-s' : 't-caption-xs', icon && 'tag--icon', className]} href={href}>
+  {icon && <Icon name={icon} size={20} class="tag__icon" />}<span><slot /></span>
+</T>

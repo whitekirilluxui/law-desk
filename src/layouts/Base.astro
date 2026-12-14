@@ -4,15 +4,14 @@ import '../styles/tokens.css';
 import '../styles/typography.css';
 import '../styles/base.css';
 import '../styles/app.css';
-import Header from '../components/Header.astro';
-import Button from '../components/Button.astro';
-import Footer from '../components/Footer.astro';
+import Cta from '../components/Cta.astro';
+import MethodModal from '../components/MethodModal.astro';
 
 interface Props {
   title: string;
   description?: string;
 }
-const { title, description = 'Module Lab — экраны финтех-приложений с разбором по законам.' } = Astro.props;
+const { title, description = 'Module Lab — как финтех-приложения выполняют закон: экраны с разбором по статьям.' } = Astro.props;
 ---
 
 <!doctype html>
@@ -20,28 +19,20 @@ const { title, description = 'Module Lab — экраны финтех-прил�
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#151515" />
     <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/manrope-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/manrope-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geist-mono-cyrillic-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
-    <div class="page">
-      <Header />
-      <slot />
-      <Footer />
-      <Button variant="secondary" class="to-top" label="Наверх" iconLeft="arrow-down-line" />
-    </div>
+    <slot />
+    <Cta />
+    <MethodModal />
     <script>
-      import '../scripts/tabs';
-      import '../scripts/copy';
-      import '../scripts/to-top';
-      import '../scripts/scrollbar';
-      import '../scripts/lightbox';
+      import '../scripts/ui';
     </script>
   </body>
 </html>

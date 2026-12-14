@@ -1,32 +1,44 @@
-/* Текстовые стили — один в один с текстовыми стилями Figma (Header/H1 → .t-h1 и т. д.) */
+/* Текстовые стили Figma: класс = стиль. Десктоп — значения Adaptive/Desktop, до 767 px — Adaptive/Mobile. */
+.t-h1 { font: 500 72px/80px var(--font-sans); letter-spacing: -2px; }
+.t-h2 { font: 500 48px/56px var(--font-sans); letter-spacing: -0.6px; }
+.t-h3 { font: 500 32px/44px var(--font-sans); letter-spacing: -0.6px; }
+.t-h4 { font: 500 30px/36px var(--font-sans); letter-spacing: -0.6px; }
+.t-h5 { font: 500 26px/32px var(--font-sans); letter-spacing: -0.4px; }
+.t-body-l { font: 500 24px/32px var(--font-sans); }
+.t-body-m { font: 500 20px/24px var(--font-sans); }
+.t-body-m-bold { font: 700 20px/24px var(--font-sans); }
+.t-body-s { font: 500 16px/24px var(--font-sans); letter-spacing: -0.4px; }
+.t-body-s-bold { font: 700 16px/24px var(--font-sans); letter-spacing: -0.4px; }
+.t-body-xs { font: 500 14px/20px var(--font-sans); letter-spacing: -0.4px; }
+.t-body-xxs { font: 500 12px/16px var(--font-sans); letter-spacing: -0.4px; }
+.t-caption { font: 500 16px/20px var(--font-mono); text-transform: uppercase; }
+.t-caption-s { font: 500 14px/16px var(--font-mono); text-transform: uppercase; }
+.t-caption-xs { font: 500 12px/16px var(--font-mono); text-transform: uppercase; }
+.t-caption-l { font: 500 20px/20px var(--font-mono); text-transform: uppercase; }
+.t-display { font: 300 56px/68px var(--font-mono); letter-spacing: -0.6px; }
 
-.t-h1, .t-h2, .t-h3, .t-h4, .t-h5,
-.t-body-l, .t-body-m, .t-body-s, .t-body-xs {
-  font-family: var(--typography-family-sans);
-  font-weight: var(--typography-weight-medium);
+@media (max-width: 767px) {
+  .t-h1 { font-size: 40px; line-height: 46px; letter-spacing: -1px; }
+  .t-h2 { font-size: 32px; line-height: 38px; letter-spacing: -0.5px; }
+  .t-h3 { font-size: 24px; line-height: 30px; letter-spacing: -0.3px; }
+  .t-h4 { font-size: 22px; line-height: 28px; letter-spacing: -0.3px; }
+  .t-h5 { font-size: 20px; line-height: 26px; letter-spacing: -0.2px; }
+  .t-body-l { font-size: 18px; line-height: 26px; }
+  .t-body-m, .t-body-m-bold { font-size: 16px; line-height: 22px; }
+  .t-body-s, .t-body-s-bold { font-size: 14px; line-height: 22px; letter-spacing: -0.2px; }
+  .t-body-xs { font-size: 13px; line-height: 16px; letter-spacing: -0.2px; }
+  .t-caption { font-size: 12px; line-height: 16px; }
+  .t-caption-s { font-size: 12px; line-height: 14px; }
+  .t-caption-xs { font-size: 11px; line-height: 14px; }
+  .t-display { font-size: 32px; line-height: 38px; letter-spacing: -0.5px; }
 }
 
-.t-button-xl, .t-button-l, .t-button-s, .t-caption, .t-display {
-  font-family: var(--typography-family-mono);
-  font-weight: var(--typography-weight-medium);
-}
-
-.t-h1 { font-size: var(--typography-h1-size); line-height: var(--typography-h1-line-height); letter-spacing: var(--typography-h1-letter-spacing); }
-.t-h2 { font-size: var(--typography-h2-size); line-height: var(--typography-h2-line-height); letter-spacing: var(--typography-h2-letter-spacing); }
-.t-h3 { font-size: var(--typography-h3-size); line-height: var(--typography-h3-line-height); letter-spacing: var(--typography-h3-letter-spacing); }
-.t-h4 { font-size: var(--typography-h4-size); line-height: var(--typography-h4-line-height); letter-spacing: var(--typography-h4-letter-spacing); }
-.t-h5 { font-size: var(--typography-h5-size); line-height: var(--typography-h5-line-height); letter-spacing: var(--typography-h5-letter-spacing); }
-
-.t-body-l  { font-size: var(--typography-body-l-size);  line-height: var(--typography-body-l-line-height);  letter-spacing: var(--typography-body-l-letter-spacing); }
-.t-body-m  { font-size: var(--typography-body-m-size);  line-height: var(--typography-body-m-line-height);  letter-spacing: var(--typography-body-m-letter-spacing); }
-/* Body/Medium Bold — выделение фраз в тексте и подписи над абзацем («Ozon», «WB») */
-.t-body-m-bold { font-size: var(--typography-body-m-size); line-height: var(--typography-body-m-line-height); letter-spacing: var(--typography-body-m-letter-spacing); font-family: var(--typography-family-sans); font-weight: var(--typography-body-m-weight-bold); }
-.t-body-s  { font-size: var(--typography-body-s-size);  line-height: var(--typography-body-s-line-height);  letter-spacing: var(--typography-body-s-letter-spacing); }
-.t-body-xs { font-size: var(--typography-body-xs-size); line-height: var(--typography-body-xs-line-height); letter-spacing: var(--typography-body-xs-letter-spacing); }
-
-.t-button-xl { font-size: var(--typography-button-xl-size); line-height: var(--typography-button-xl-line-height); letter-spacing: var(--typography-button-xl-letter-spacing); text-transform: uppercase; }
-.t-button-l  { font-size: var(--typography-button-l-size);  line-height: var(--typography-button-l-line-height);  letter-spacing: var(--typography-button-l-letter-spacing);  text-transform: uppercase; }
-.t-button-s  { font-size: var(--typography-button-s-size);  line-height: var(--typography-button-s-line-height);  letter-spacing: var(--typography-button-s-letter-spacing);  text-transform: uppercase; }
-
-.t-caption { font-size: var(--typography-caption-size); line-height: var(--typography-caption-line-height); letter-spacing: var(--typography-caption-letter-spacing); text-transform: uppercase; }
-.t-display { font-size: var(--typography-display-size); line-height: var(--typography-display-line-height); letter-spacing: var(--typography-display-letter-spacing); font-weight: var(--typography-weight-light); }
+/* цвета текста */
+.c-primary { color: var(--text-primary); }
+.c-secondary { color: var(--text-secondary); }
+.c-tertiary { color: var(--text-tertiary); }
+.c-secondary-inv { color: var(--text-secondary-inversion); }
+.c-error { color: var(--text-error); }
+.c-success { color: var(--text-accent-1); }
+.c-warning { color: var(--text-accent-3); }
+.c-info { color: var(--text-accent-2); }

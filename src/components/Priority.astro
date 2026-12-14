@@ -1,0 +1,12 @@
+---
+/** Priority — Figma «Priority»: подпись цвета уровня и три точки 6 px. */
+import type { Priority } from '../data/apps';
+interface Props { level: Priority; short?: boolean }
+const { level, short } = Astro.props;
+const MAP = { polish: { text: 'низкий приоритет', n: 1 }, high: { text: 'высокий приоритет', n: 2 }, critical: { text: 'критичный приоритет', n: 3 } } as const;
+const p = MAP[level];
+---
+<span class:list={['priority', `priority--${level}`, 't-caption']}>
+  <span>{short ? p.text.replace(' приоритет', '') : p.text}</span>
+  <span class="priority__level" aria-hidden="true">{[0, 1, 2].map((i) => <i class:list={[i < p.n && 'is-on']} />)}</span>
+</span>

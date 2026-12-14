@@ -1,0 +1,10 @@
+---
+/** Chip — Figma «Chip»: Content=Label (одна строка) или Run (версия сверху, дата мелко снизу). Высота 44. */
+interface Props { label: string; caption?: string; active?: boolean; value: string }
+const { label, caption, active, value } = Astro.props;
+---
+<button type="button" class:list={['chip', caption && 'chip--run', active && 'is-active']} aria-pressed={String(!!active)} data-run={value}>
+  {caption ? (
+    <span class="chip__text"><span class="t-caption-s">{label}</span><span class="chip__caption t-caption-xs">{caption}</span></span>
+  ) : <span class="t-caption">{label}</span>}
+</button>

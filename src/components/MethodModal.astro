@@ -1,0 +1,72 @@
+---
+/** Модалка «Как мы делаем разбор» — Figma «Review Methodology». Открывается кнопкой «Методика» и ссылками data-method-open. */
+import Icon from './Icon.astro';
+import Priority from './Priority.astro';
+import Effort from './Effort.astro';
+import Button from './Button.astro';
+
+const criteria = [
+  { icon: 'person-circle', text: 'Свой аккаунт. Проходим регистрацию, подтверждаем личность и платим реальными деньгами — без тестовых стендов.' },
+  { icon: 'video-camera', text: 'Запись экрана. Снимаем прогон на видео и вырезаем экраны из записи. У каждого — дата, версия и условия.' },
+  { icon: 'scales', text: 'Закон дословно. В кавычках — сама статья, сверенная с официальным текстом. Всё остальное — наше прочтение, и мы это помечаем.' },
+  { icon: 'eye-slash', text: 'Без персональных данных. Имена, документы, телефоны, кошельки и QR-коды закрываем до публикации.' },
+] as const;
+const priorities = [
+  { level: 'polish', text: 'Работает. Стоит сделать, когда экран всё равно будут трогать.' },
+  { level: 'high', text: 'Требование выполнено плохо или только в документах.' },
+  { level: 'critical', text: 'Клиента вводят в заблуждение, или норма прямая, а экран от неё отходит. Исправлять первым.' },
+] as const;
+const efforts = [
+  { type: 'hours', text: 'Содержание уже есть, переносим текст или ссылку. Обычно часы.' },
+  { type: 'days', text: 'Новый элемент или другое поведение экрана. Обычно дни.' },
+  { type: 'project', text: 'Новый шаг в сценарии, бэкенд или юристы. Это проект.' },
+] as const;
+---
+
+<dialog class="modal method" tabindex="-1" aria-labelledby="method-title" data-method>
+  <div class="method__card">
+    <div class="method__head">
+      <div class="method__title">
+        <h2 class="t-h3" id="method-title">Как мы делаем разбор</h2>
+        <p class="t-body-m c-secondary">Каждое приложение и каждый закон проверяем одинаково, поэтому разборы можно сравнивать между собой.</p>
+      </div>
+      <button class="icon-btn" type="button" aria-label="Закрыть" data-modal-close><Icon name="x" /></button>
+    </div>
+
+    <div class="method__criteria">
+      <ul class="method__grid">
+        {criteria.map((c) => (
+          <li class="method__plate">
+            <Icon name={c.icon} class="method__icon" />
+            <p class="t-body-s">{c.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="t-body-xs c-tertiary">Мы не пишем, что приложение нарушает закон: это решает регулятор или суд. Вердикт — то, что мы сделали бы на своём ревью.</p>
+    </div>
+
+    <section class="method__scale">
+      <h3 class="t-body-l">Приоритет</h3>
+      <ul class="method__cols">
+        {priorities.map((p) => (
+          <li><Priority level={p.level} short /><p class="t-body-s">{p.text}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="method__scale">
+      <h3 class="t-body-l">Тип правки</h3>
+      <ul class="method__cols">
+        {efforts.map((e) => (
+          <li><Effort type={e.type} /><p class="t-body-s">{e.text}</p></li>
+        ))}
+      </ul>
+      <p class="t-body-xs c-tertiary">Тип правки оцениваем снаружи: команду и её стек мы не знаем.</p>
+    </section>
+
+    <div class="method__confirm">
+      <Button block data-modal-close>Понятно</Button>
+      <p class="t-body-xs c-tertiary">Справочная информация, не юридическая консультация.</p>
+    </div>
+  </div>
+</dialog>

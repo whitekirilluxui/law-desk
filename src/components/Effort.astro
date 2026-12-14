@@ -1,0 +1,9 @@
+---
+/** Effort — Figma «Effort»: тип правки серым, иконка 20 справа. */
+import Icon from './Icon.astro';
+import type { Effort } from '../data/apps';
+interface Props { type: Effort }
+const MAP = { hours: { text: 'поменять текст', icon: 'pencil' }, days: { text: 'доработать экран', icon: 'smartphone-line' }, project: { text: 'менять продукт', icon: 'cube' } } as const;
+const e = MAP[Astro.props.type];
+---
+<span class="effort t-caption"><span>{e.text}</span><Icon name={e.icon} size={20} /></span>

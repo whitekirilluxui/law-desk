@@ -1,57 +1,36 @@
 ---
 /**
- * Icon — иконки Amicons Rounded (Figma: страница Icons, фрейм 569:5050).
- * SVG из макета лежат в src/assets/icons/amicons/<имя>.svg, заливка — currentColor:
- * иконка всегда цвета текста родителя. Размер — size (px); по умолчанию 24, как в паке.
- * Без label — декоративная (aria-hidden); с label — role="img" и подпись.
+ * Icon — иконки Amicons из Figma (страница Icons). SVG лежат в src/assets/icons/lab/<имя>.svg,
+ * заливка currentColor: цвет задаёт родитель (токены --icon-*). Флаги (flag-*) — цветные.
  */
-const icons = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>('../assets/icons/amicons/*.svg', { eager: true });
+const icons = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>('../assets/icons/lab/*.svg', { eager: true });
 
 export type IconName =
-  | 'arrow-down-line'
-  | 'arrow-to-bracket-down-line'
-  | 'arrows-rotate-cw-horizontal'
-  | 'body-standing'
-  | 'bolt-vertical'
-  | 'check-circle'
-  | 'chevron-small-left-line'
-  | 'chevron-small-right-line'
-  | 'circle-line'
-  | 'dollar-circle'
-  | 'exclamation-circle-line'
-  | 'file-line'
-  | 'envelope'
-  | 'graduation-cap'
-  | 'hand'
-  | 'key-line'
-  | 'magnifying-glass'
-  | 'paperplane'
-  | 'plus-line'
-  | 'text-i-circle'
-  | 'toggle-left'
-  | 'wrench'
-  | 'x-circle'
-  | 'x-line';
+  | 'arrow-up-right' | 'book-open' | 'bug' | 'check-circle' | 'check' | 'chevron-left' | 'chevron-right' | 'chevron-up'
+  | 'cube' | 'envelope' | 'exclamation-circle' | 'exclamation-triangle' | 'eye-slash' | 'eye' | 'file'
+  | 'flag-eu' | 'flag-ru' | 'flag-uk' | 'flag-uz' | 'globe' | 'history' | 'lightbulb' | 'logo' | 'magnifying-glass'
+  | 'pencil' | 'person-circle' | 'scales' | 'seal-check' | 'shuffle' | 'smartphone-line' | 'smartphone' | 'sparkles'
+  | 'table' | 'video-camera' | 'wrench' | 'x';
 
 interface Props {
   name: IconName;
   size?: number;
+  width?: number;
+  height?: number;
   class?: string;
   label?: string;
 }
 
-const { name, size = 24, class: className, label } = Astro.props;
-const Svg = icons[`../assets/icons/amicons/${name}.svg`]?.default as any;
-if (!Svg) throw new Error(`Нет иконки Amicons «${name}»`);
+const { name, size = 24, width, height, class: className, label } = Astro.props;
+const Svg = icons[`../assets/icons/lab/${name}.svg`]?.default as any;
+if (!Svg) throw new Error(`Нет иконки «${name}»`);
 ---
 
-{
-  label ? (
-    <Svg class:list={['icon', className]} width={size} height={size} role="img" aria-label={label} />
-  ) : (
-    <Svg class:list={['icon', className]} width={size} height={size} aria-hidden="true" focusable="false" />
-  )
-}
+{label ? (
+  <Svg class:list={['icon', className]} width={width ?? size} height={height ?? size} role="img" aria-label={label} />
+) : (
+  <Svg class:list={['icon', className]} width={width ?? size} height={height ?? size} aria-hidden="true" focusable="false" />
+)}
 
 <style>
   .icon {

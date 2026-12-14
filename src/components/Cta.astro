@@ -1,0 +1,22 @@
+---
+/** Подвал — Figma «Main Container»: призыв, две кнопки, галерея проектов Скоупа и строка с оговоркой. */
+import Button from './Button.astro';
+---
+
+<footer class="cta">
+  <div class="cta__statement">
+    <h2 class="t-h2">Ваш продукт начинается здесь</h2>
+    <p class="t-body-s c-secondary">Обсудим продукт и ограничения, предложим формат работы и оценку в часах</p>
+  </div>
+  <div class="cta__buttons">
+    <Button href="https://skoup.ru/">Заполнить бриф</Button>
+    <Button variant="secondary" href="mailto:in@skoup.ru" iconLeft="envelope">in@skoup.ru</Button>
+  </div>
+  <div class="cta__gallery" data-drag-scroll>
+    <img src="/gallery/projects.jpg" alt="Проекты Скоупа: интерфейсы финтех-продуктов" width="1392" height="400" loading="lazy" decoding="async" />
+  </div>
+  <div class="cta__legal t-body-s">
+    <span>© 2026 Скоуп</span>
+    <span>Справочная информация, не юридическая консультация</span>
+  </div>
+</footer>

@@ -1,0 +1,6 @@
+---
+/** Иконка приложения в рамке border/secondary: 56 (r16), 46 (r16), 32 (r12), 20 (круг в списках). */
+interface Props { src: string; size?: 56 | 46 | 32 | 20; class?: string }
+const { src, size = 46, class: className } = Astro.props;
+---
+<img class:list={['app-icon', `app-icon--${size}`, className]} src={src} alt="" width={size} height={size} loading="lazy" />

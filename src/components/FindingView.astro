@@ -1,0 +1,81 @@
+---
+/**
+ * Находка — Figma «Finding / …»: слева экран 276×600 и миниатюры, справа заголовок с тегами сценария,
+ * лид и блоки «Что говорит закон», «Что увидели», «Почему это важно», «Как поправить».
+ */
+import Tag from './Tag.astro';
+import Label from './Label.astro';
+import Priority from './Priority.astro';
+import Effort from './Effort.astro';
+import { FLOWS, type App, type Finding } from '../data/apps';
+
+interface Props { f: Finding; app: App }
+const { f, app } = Astro.props;
+const shots = f.screens.map((id) => app.screens.find((s) => s.id === id)!).filter(Boolean);
+const flows = [f.flow, ...(f.alsoFlows ?? [])].filter((x) => x !== 'other');
+const risk = f.verdict === 'counsel';
+const quote = (t: string) => (/^[«"]/.test(t.trim()) ? t : `«${t.replace(/\s+$/, '')}»`);
+---
+
+<article class="finding" id={f.id} data-finding>
+  <div class="gallery" data-gallery>
+    <button class="gallery__screen" type="button" data-open={shots[0]?.id} aria-label="Открыть экран на весь экран">
+      {shots.map((s, i) => (
+        <img src={`/screens/${s.id}.webp`} alt={s.caption} width="276" height="600" loading="lazy" decoding="async" class:list={[i === 0 && 'is-active']} data-shot-img={s.id} />
+      ))}
+    </button>
+    <p class="gallery__caption t-body-xs c-secondary-inv" data-gallery-caption>{shots[0]?.caption}</p>
+    {shots.length > 1 && (
+      <div class="thumbs" role="tablist" aria-label="Экраны находки">
+        {shots.map((s, i) => (
+          <button class:list={['thumb', i === 0 && 'is-active']} type="button" role="tab" aria-selected={String(i === 0)} aria-label={s.caption} data-thumb={s.id} data-caption={s.caption}>
+            <img src={`/screens/${s.id}.webp`} alt="" width="26" height="56" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="finding__body">
+    <div class="finding__head">
+      <h3 class="t-h3">{f.title}</h3>
+      {flows.length > 0 && (
+        <div class="finding__tags">{flows.map((fl) => <Tag size="s" icon="shuffle">{FLOWS[fl]}</Tag>)}</div>
+      )}
+    </div>
+    {f.lead && <p class="t-body-m">{f.lead}</p>}
+
+    <div class="block">
+      <Label icon="scales">Что говорит закон</Label>
+      <div class="indent block__law">
+        {f.quotes?.length ? (
+          <div class="block__quotes">{f.quotes.map((q) => <p class="t-body-s c-secondary">{q.ref}: {quote(q.text)}</p>)}</div>
+        ) : f.rule && <p class="t-body-s c-secondary">{f.rule} <span class="c-tertiary">(пересказ)</span></p>}
+        {f.ours && <p class="t-body-s">{f.ours}</p>}
+      </div>
+    </div>
+
+    <div class="block">
+      <Label icon="eye">Что увидели</Label>
+      <p class="t-body-s indent">{f.saw}</p>
+    </div>
+
+    <div class="block">
+      <Label icon="lightbulb">
+        Почему это важно
+        {risk && f.priority && <Priority slot="status" level={f.priority} />}
+      </Label>
+      <p class="t-body-s indent">{f.means}</p>
+    </div>
+
+    {risk && f.fix && (
+      <div class="block">
+        <Label icon="wrench">
+          Как поправить
+          {f.effort && <Effort slot="status" type={f.effort} />}
+        </Label>
+        <p class="t-body-s indent">{f.fix}</p>
+      </div>
+    )}
+  </div>
+</article>
