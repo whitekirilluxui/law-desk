@@ -1,6 +1,6 @@
 ---
 /**
- * Метки находки: приоритет (три полоски, заполнено 1–3) и трудоёмкость правки.
+ * Метки находки: приоритет (три полоски, заполнено 1–3) и тип правки — что придётся сделать, просто текстом.
  * Серые пилюли: цветными на сайте остаются только теги законов. Определения шкал — на странице «Методика».
  */
 import { PRIORITY, EFFORT, type Priority, type Effort } from '../data/apps';
@@ -24,7 +24,7 @@ const { priority, effort } = Astro.props;
 )}
 {effort && (
   <span class="lvl t-body-xs" title={EFFORT[effort].about}>
-    Правка: {EFFORT[effort].label.toLowerCase()}
+    {EFFORT[effort].label}
   </span>
 )}
 
