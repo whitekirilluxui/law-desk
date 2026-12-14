@@ -1,5 +1,6 @@
 ---
 /** Подвал — Figma «Main Container»: призыв, две кнопки, галерея проектов Скоупа и строка с оговоркой. */
+import { existsSync } from 'node:fs';
 import Button from './Button.astro';
 
 // Карточки фрейма Project Gallery (112:10847), размеры из Figma. Файлы — экспорт карточек 01–12 в public/gallery/.
@@ -17,6 +18,8 @@ const SHOTS: [number, number, string][] = [
   [366, 400, 'Карта в мобильном приложении'],
   [314, 289, 'Кабинет инвестора'],
 ];
+// Пока файлов нет, ленту не рисуем — иначе на сайте будут значки битых картинок.
+const hasShots = SHOTS.every((_, i) => existsSync(`public/gallery/${String(i + 1).padStart(2, '0')}.webp`));
 ---
 
 <footer class="cta">
@@ -28,6 +31,7 @@ const SHOTS: [number, number, string][] = [
     <Button href="https://skoup.ru/">Заполнить бриф</Button>
     <Button variant="secondary" href="mailto:in@skoup.ru" iconLeft="envelope">in@skoup.ru</Button>
   </div>
+  {hasShots && (
   <div class="shots" data-shots>
     <ul class="shots__track" aria-label="Проекты Скоупа">
       {SHOTS.map(([w, h, alt], i) => (
@@ -37,6 +41,7 @@ const SHOTS: [number, number, string][] = [
       ))}
     </ul>
   </div>
+  )}
   <div class="cta__legal t-body-s">
     <span>© 2026 Скоуп</span>
     <span>Справочная информация, не юридическая консультация</span>
