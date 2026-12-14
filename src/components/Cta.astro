@@ -1,6 +1,22 @@
 ---
 /** Подвал — Figma «Main Container»: призыв, две кнопки, галерея проектов Скоупа и строка с оговоркой. */
 import Button from './Button.astro';
+
+// Карточки фрейма Project Gallery (112:10847), размеры из Figma. Файлы — экспорт карточек 01–12 в public/gallery/.
+const SHOTS: [number, number, string][] = [
+  [299, 372, 'Карта в мобильном банке'],
+  [366, 242, 'Карты с беспроцентным периодом'],
+  [341, 305, 'График платежей в приложении'],
+  [312, 289, 'Выбор суммы и графика платежей'],
+  [366, 349, 'Карта банкоматов и выбор суммы'],
+  [366, 198, 'Кредитная линия: долг и предложение займа'],
+  [274, 372, 'Заявка на кредит в мобильном приложении'],
+  [458, 400, 'Кабинет бизнеса с предодобренным кредитом'],
+  [534, 289, 'Выбор суммы и срока кредита'],
+  [366, 198, 'Карточки товаров с оплатой частями'],
+  [366, 400, 'Карта в мобильном приложении'],
+  [314, 289, 'Кабинет инвестора'],
+];
 ---
 
 <footer class="cta">
@@ -12,8 +28,14 @@ import Button from './Button.astro';
     <Button href="https://skoup.ru/">Заполнить бриф</Button>
     <Button variant="secondary" href="mailto:in@skoup.ru" iconLeft="envelope">in@skoup.ru</Button>
   </div>
-  <div class="cta__gallery" data-drag-scroll>
-    <img src="/gallery/projects.jpg" alt="Проекты Скоупа: интерфейсы финтех-продуктов" width="1392" height="400" loading="lazy" decoding="async" />
+  <div class="shots" data-shots>
+    <ul class="shots__track" aria-label="Проекты Скоупа">
+      {SHOTS.map(([w, h, alt], i) => (
+        <li class="shots__item" style={`--w: ${w}; --h: ${h};`}>
+          <img src={`/gallery/${String(i + 1).padStart(2, '0')}.webp`} alt={alt} width={w} height={h} loading="lazy" decoding="async" />
+        </li>
+      ))}
+    </ul>
   </div>
   <div class="cta__legal t-body-s">
     <span>© 2026 Скоуп</span>

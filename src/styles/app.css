@@ -1332,6 +1332,7 @@ dialog::backdrop {
   align-items: center;
   gap: var(--space-64);
   padding: var(--space-100) var(--space-24) var(--space-44);
+  overflow-x: clip;
   background: var(--surface-secondary);
 }
 .cta__statement {
@@ -1347,19 +1348,45 @@ dialog::backdrop {
   display: flex;
   gap: var(--space-12);
 }
-.cta__gallery {
-  width: 100%;
-  max-width: 1392px;
+.shots {
+  --u: clamp(0.75px, 0.6562px + 0.02388vw, 1px);
+  --shots-pad: max(var(--space-24), calc((100vw - 1392px) / 2));
+  width: calc(100% + 2 * var(--space-24));
+  margin-inline: calc(-1 * var(--space-24));
+  padding-left: var(--shots-pad);
   overflow-x: auto;
   scrollbar-width: none;
 }
-.cta__gallery::-webkit-scrollbar {
+.shots::-webkit-scrollbar {
   display: none;
 }
-.cta__gallery img {
-  width: 1392px;
-  max-width: none;
-  height: auto;
+.shots.is-drifting {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.shots__track {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(12 * var(--u));
+  width: max-content;
+  padding-right: var(--shots-pad);
+}
+.shots__item {
+  flex: 0 0 auto;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  overflow: hidden;
+  border-radius: var(--radius-24);
+  background: var(--element-container-2);
+  will-change: translate;
+}
+.shots__item img {
+  display: block;
+  color: transparent;
+  font-size: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .cta__legal {
   display: flex;
