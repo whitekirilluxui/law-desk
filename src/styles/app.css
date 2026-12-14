@@ -44,6 +44,7 @@ a.law-tag:focus-visible {
 .law-tag--283 { background: var(--color-tint-green); color: var(--green-500); }
 .law-tag--152 { background: var(--color-tint-violet); color: var(--color-text-accent-4); }
 .law-tag--218 { background: color-mix(in srgb, var(--orange-500) 12%, var(--gray-0)); color: color-mix(in srgb, var(--orange-500) 80%, var(--gray-950)); }
+.law-tag--115 { background: color-mix(in srgb, var(--red-400) 12%, var(--gray-0)); color: color-mix(in srgb, var(--red-500) 75%, var(--gray-950)); }
 .law-tag--161 { background: color-mix(in srgb, var(--color-icon-blue) 14%, var(--gray-0)); color: color-mix(in srgb, var(--color-icon-blue) 70%, var(--gray-950)); }
 .law-tag--zozpp { background: color-mix(in srgb, var(--color-icon-purple) 14%, var(--gray-0)); color: color-mix(in srgb, var(--color-icon-purple) 75%, var(--gray-950)); }
 .law-tag--31 { background: color-mix(in srgb, var(--color-icon-yellow) 20%, var(--gray-0)); color: color-mix(in srgb, var(--color-icon-yellow) 60%, var(--gray-950)); }
