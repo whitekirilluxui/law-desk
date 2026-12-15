@@ -34,14 +34,15 @@ const laws = ORDER.filter((id) => (LAWS_IN_USE as string[]).includes(id) || soon
         <div class="filters">
           <Tabs
             name="jur"
+            collapse
             active="all"
             label="Страна"
             tabs={[
               { id: 'all', label: 'Все нормы', icon: 'globe' },
-              { id: 'eu', label: JURS.eu.name, icon: 'flag-eu', iconOnly: true },
-              { id: 'uk', label: JURS.uk.name, icon: 'flag-uk', iconOnly: true },
-              { id: 'ru', label: JURS.ru.name, icon: 'flag-ru', iconOnly: true },
-              { id: 'uz', label: JURS.uz.name, icon: 'flag-uz', iconOnly: true },
+              { id: 'eu', label: JURS.eu.name, icon: 'flag-eu' },
+              { id: 'uk', label: JURS.uk.name, icon: 'flag-uk' },
+              { id: 'ru', label: JURS.ru.name, icon: 'flag-ru' },
+              { id: 'uz', label: JURS.uz.name, icon: 'flag-uz' },
             ]}
           />
           <div class="search" data-search>
@@ -75,7 +76,7 @@ const laws = ORDER.filter((id) => (LAWS_IN_USE as string[]).includes(id) || soon
                 {soon ? (
                   <span class="btn btn--s btn--block t-caption is-disabled" aria-disabled="true">Скоро</span>
                 ) : (
-                  <a class="btn btn--s btn--block t-caption law-card__link" href={`/laws/${id}/`}>Открыть</a>
+                  <a class="btn btn--s btn--block t-caption law-card__link" href={`/laws/${id}/`} draggable="false">Открыть</a>
                 )}
               </li>
             );
@@ -96,7 +97,7 @@ const laws = ORDER.filter((id) => (LAWS_IN_USE as string[]).includes(id) || soon
                   <div class="app-preview" data-carousel data-offset={k * 400}>
                     <div class="app-preview__screen">
                       <div class="carousel__track">
-                        {shots.map((s) => <img src={`/screens/${s.id}.webp`} alt={s.caption} width="230" height="500" loading="lazy" decoding="async" />)}
+                        {shots.map((s, i) => <img src={`/screens/${s.id}.webp`} alt={s.caption} width="230" height="500" loading="lazy" decoding="async" class:list={[i === 0 && 'is-active']} />)}
                       </div>
                     </div>
                     <div class="dots" aria-hidden="true">{shots.map((_, i) => <span class:list={['dot', i === 0 && 'is-active']} />)}</div>

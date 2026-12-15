@@ -59,7 +59,7 @@ const preview = (a: App) => {
                 <div class="app-preview app-preview--law" data-carousel data-offset={k * 400}>
                   <div class="app-preview__screen app-preview__screen--plain">
                     <div class="carousel__track">
-                      {shots.map((s) => <img src={`/screens/${s.id}.webp`} alt={s.caption} width="230" height="500" loading="lazy" decoding="async" />)}
+                      {shots.map((s, i) => <img src={`/screens/${s.id}.webp`} alt={s.caption} width="230" height="500" loading="lazy" decoding="async" class:list={[i === 0 && 'is-active']} />)}
                     </div>
                   </div>
                   <div class="dots" aria-hidden="true">{shots.map((_, i) => <span class:list={['dot', i === 0 && 'is-active']} />)}</div>

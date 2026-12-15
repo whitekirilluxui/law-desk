@@ -87,7 +87,7 @@ const crumbs = [{ label: 'Приложения', href: '/#apps-title' }, { label
           label="Разделы разбора"
           tabs={[
             { id: 'analysis', label: 'Разбор', icon: 'scales' },
-            { id: 'screens', label: `Экраны ${shotsTotal}`, icon: 'smartphone' },
+            { id: 'screens', label: 'Экраны', sup: String(shotsTotal), icon: 'smartphone' },
           ]}
         />
       </div>
@@ -217,10 +217,10 @@ const crumbs = [{ label: 'Приложения', href: '/#apps-title' }, { label
                 </div>
                 <div class="report__side">
                   <div class="report__block">
-                    <Label icon="history">Прогоны</Label>
+                    <Label icon="history">Версии</Label>
                     <ul class="report__list indent">
-                      {app.runs.map((r) => (
-                        <li><p class="t-caption">{[r.date, r.version].filter(Boolean).join(' · ')}</p><p class="t-body-xs c-secondary">{r.note}</p></li>
+                      {app.runs.map((r, i) => (
+                        <li><p class="t-caption">{[groups.find((g) => g.runs.includes(i))?.name, r.date, r.version].filter(Boolean).join(' · ')}</p><p class="t-body-xs c-secondary">{r.note}</p></li>
                       ))}
                     </ul>
                   </div>
@@ -331,6 +331,9 @@ const crumbs = [{ label: 'Приложения', href: '/#apps-title' }, { label
     <!-- Просмотр экрана — Figma «Screen viewer» -->
     <dialog class="viewer" tabindex="-1" aria-label="Экран" data-viewer>
       <p class="viewer__counter t-caption-s c-secondary" data-viewer-counter>1 / 1</p>
+      <button class="icon-btn viewer__close" type="button" aria-label="Закрыть" data-viewer-close><Icon name="x" /></button>
+      <button class="icon-btn viewer__arrow viewer__arrow--prev" type="button" aria-label="Предыдущий экран" data-viewer-prev><Icon name="chevron-left" /></button>
+      <button class="icon-btn viewer__arrow viewer__arrow--next" type="button" aria-label="Следующий экран" data-viewer-next><Icon name="chevron-right" /></button>
       <div class="viewer__preview">
         <div class="viewer__screen"><img alt="" width="314" height="682" data-viewer-img /></div>
         <div class="viewer__info">
@@ -341,13 +344,6 @@ const crumbs = [{ label: 'Приложения', href: '/#apps-title' }, { label
             <a class="viewer__link c-info" href="#" data-viewer-review hidden>В разборе</a>
           </p>
         </div>
-      </div>
-      <div class="viewer__nav">
-        <div class="viewer__arrows">
-          <button class="icon-btn" type="button" aria-label="Предыдущий экран" data-viewer-prev><Icon name="chevron-left" /></button>
-          <button class="icon-btn" type="button" aria-label="Следующий экран" data-viewer-next><Icon name="chevron-right" /></button>
-        </div>
-        <button class="icon-btn" type="button" aria-label="Закрыть" data-viewer-close><Icon name="x" /></button>
       </div>
     </dialog>
     <script type="application/json" data-viewer-data set:html={JSON.stringify(viewerData)} />

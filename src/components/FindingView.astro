@@ -40,7 +40,7 @@ const quote = (t: string) => (/^[«"]/.test(t.trim()) ? t : `«${t.replace(/\s+$
     <div class="finding__head">
       <h3 class="t-h3">{f.title}</h3>
       {flows.length > 0 && (
-        <div class="finding__tags">{flows.map((fl) => <Tag size="s" icon="shuffle">{FLOWS[fl]}</Tag>)}</div>
+        <div class="finding__tags">{flows.map((fl) => <Tag size="m" icon="shuffle" href={`#sc-${fl}`} class="tag--link" data-scenario-link>{FLOWS[fl]}</Tag>)}</div>
       )}
     </div>
     {f.lead && <p class="t-body-m">{f.lead}</p>}

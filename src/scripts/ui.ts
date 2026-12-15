@@ -27,6 +27,16 @@ const setTab = (root: HTMLElement, id: string) => {
     t.classList.toggle('is-active', on);
     t.setAttribute('aria-selected', String(on));
   });
+  if (root.hasAttribute('data-collapse-tabs')) {
+    // ширины табов меняются пружиной: плашка идёт за активным табом кадр за кадром
+    const end = performance.now() + 700;
+    const tick = () => {
+      placePill(root, true);
+      if (performance.now() < end) requestAnimationFrame(tick);
+    };
+    tick();
+    return;
+  }
   placePill(root);
 };
 $$('[data-tabs]').forEach((root) => {
@@ -154,7 +164,21 @@ $$('[data-collapse]').forEach((root) => {
     const list = targets();
     let current = list[0]?.id;
     for (const t of list) if (t.getBoundingClientRect().top < innerHeight * 0.35) current = t.id;
-    links.forEach((l) => l.classList.toggle('is-current', l.dataset.spyLink === current));
+    let cur: HTMLAnchorElement | undefined;
+    links.forEach((l) => {
+      const on = l.dataset.spyLink === current;
+      l.classList.toggle('is-current', on);
+      if (on) cur = l;
+    });
+    // активный пункт остаётся на виду внутри прокручиваемого оглавления
+    const area = cur?.closest<HTMLElement>('[data-scroll]');
+    if (cur && area && cur.offsetParent !== null) {
+      const a = area.getBoundingClientRect();
+      const r = cur.getBoundingClientRect();
+      const pad = 48;
+      if (r.top < a.top + pad) area.scrollBy({ top: r.top - a.top - pad, behavior: reduce ? 'auto' : 'smooth' });
+      else if (r.bottom > a.bottom - pad) area.scrollBy({ top: r.bottom - a.bottom + pad, behavior: reduce ? 'auto' : 'smooth' });
+    }
   };
   spyRefresh = update;
   let raf = 0;
@@ -169,8 +193,8 @@ $$('[data-collapse]').forEach((root) => {
 $$('[data-gallery]').forEach((g) => {
   const caption = $('[data-gallery-caption]', g)!;
   const open = $('.gallery__screen', g)!;
-  $$('[data-thumb]', g).forEach((t) =>
-    t.addEventListener('click', () => {
+  $$('[data-thumb]', g).forEach((t) => {
+    const pick = () => {
       const id = t.dataset.thumb!;
       $$('[data-thumb]', g).forEach((x) => {
         x.classList.toggle('is-active', x === t);
@@ -179,8 +203,13 @@ $$('[data-gallery]').forEach((g) => {
       $$('[data-shot-img]', g).forEach((img) => img.classList.toggle('is-active', img.dataset.shotImg === id));
       caption.textContent = t.dataset.caption ?? '';
       open.dataset.open = id;
-    }),
-  );
+    };
+    t.addEventListener('click', pick);
+    // на устройствах с мышью экран меняется по наведению на миниатюру
+    t.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') pick();
+    });
+  });
 });
 
 /* ——— Вкладка «Экраны»: прогоны ——— */
@@ -224,6 +253,7 @@ const viewer = $<HTMLDialogElement>('[data-viewer]');
 const viewerData: Record<string, { c: string; m: string; f: string | null }> = JSON.parse($('[data-viewer-data]')?.textContent || '{}');
 let list: string[] = [];
 let index = 0;
+let fromScreens = false; // «В разборе» показываем только при просмотре со вкладки «Экраны»
 const vImg = $<HTMLImageElement>('[data-viewer-img]');
 const render = (dir = 0) => {
   const id = list[index];
@@ -240,7 +270,7 @@ const render = (dir = 0) => {
   $('[data-viewer-caption]')!.textContent = d.c;
   $('[data-viewer-meta]')!.textContent = d.m;
   $('[data-viewer-counter]')!.textContent = `${index + 1} / ${list.length}`;
-  $$('[data-viewer-review]').forEach((el) => (el.hidden = !d.f));
+  $$('[data-viewer-review]').forEach((el) => (el.hidden = !(d.f && fromScreens)));
   const link = $<HTMLAnchorElement>('a[data-viewer-review]');
   if (link && d.f) link.href = `#${d.f}`;
   $<HTMLButtonElement>('[data-viewer-prev]')!.disabled = index === 0;
@@ -258,6 +288,7 @@ document.addEventListener('click', (e) => {
   const id = t.dataset.open!;
   const scenario = t.closest('[data-scenario]');
   const gallery = t.closest('[data-gallery]');
+  fromScreens = !!scenario;
   if (scenario) list = $$('[data-shot]', scenario).filter((s) => !s.hidden).map((s) => s.dataset.shot!);
   else if (gallery) list = $$('[data-shot-img]', gallery).map((s) => s.dataset.shotImg!);
   else list = [id];
@@ -279,6 +310,21 @@ $('a[data-viewer-review]')?.addEventListener('click', (e) => {
   showPanel('analysis');
   setTimeout(() => {
     const el = document.getElementById(id);
+    el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    el?.classList.add('is-flash');
+    setTimeout(() => el?.classList.remove('is-flash'), 1200);
+  }, reduce ? 0 : 220);
+});
+
+/* ——— Тег сценария в находке ведёт к сценарию на вкладке «Экраны» ——— */
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-scenario-link]');
+  if (!a) return;
+  e.preventDefault();
+  let el = document.getElementById(a.hash.slice(1));
+  showPanel('screens');
+  if (el?.hidden) el = $('[data-scenario]:not([hidden])');
+  setTimeout(() => {
     el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     el?.classList.add('is-flash');
     setTimeout(() => el?.classList.remove('is-flash'), 1200);
@@ -329,3 +375,11 @@ document.querySelectorAll<HTMLElement>('.sidebar__card').forEach((card) => {
   new ResizeObserver(update).observe(area);
   update();
 });
+
+/* ——— Шапка закреплена; при прокрутке получает фон страницы ——— */
+{
+  const header = $('.header');
+  const tick = () => header?.classList.toggle('is-scrolled', scrollY > 4);
+  addEventListener('scroll', tick, { passive: true });
+  tick();
+}

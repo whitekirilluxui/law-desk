@@ -43,39 +43,42 @@ export const updatedAt = (app: App) => lastDate([...app.runs].sort((a, b) => dat
  * Без версии каждый прогон — свой чип с датой.
  */
 export const runGroups = (app: App) => {
-  const groups: { key: string; label: string; caption: string; runs: number[]; sort: number }[] = [];
+  const groups: { key: string; name: string; label: string; caption: string; dates: string; build?: string; runs: number[]; sort: number }[] = [];
   app.runs.forEach((r, i) => {
     const key = r.version ?? `run-${i}`;
     let g = groups.find((x) => x.key === key);
     if (!g) {
-      g = { key, label: r.version ?? lastDate(r.date), caption: '', runs: [], sort: 0 };
+      g = { key, name: '', label: '', caption: '', dates: '', build: r.version, runs: [], sort: 0 };
       groups.push(g);
     }
     g.runs.push(i);
     g.sort = Math.max(g.sort, dateKey(r.date));
   });
-  for (const g of groups) {
+  // единые названия: «Версия 1…N» от старой к новой; в подписи — даты прогонов и сборка, если она записана
+  groups.sort((a, b) => a.sort - b.sort);
+  groups.forEach((g, n) => {
     const dates = g.runs.map((i) => app.runs[i].date);
-    if (!app.runs[g.runs[0]].version) g.caption = 'версия не записана';
-    else if (dates.length === 1) g.caption = dates[0];
+    if (dates.length === 1) g.dates = dates[0];
     else {
       // «08.12.2026» + «09.12.2026» → «08–09.12.2026»
       const first = dates[0].match(/^(\d{1,2})/)?.[1];
-      const last = lastDate(dates[dates.length - 1]);
-      g.caption = `${first}–${last}`;
+      g.dates = `${first}–${lastDate(dates[dates.length - 1])}`;
     }
-  }
+    g.name = `Версия ${n + 1}`;
+    g.label = g.name;
+    g.caption = g.build ? `${g.dates} · ${g.build}` : g.dates;
+  });
   return groups.sort((a, b) => b.sort - a.sort);
 };
 
-/** Число версий приложения среди прогонов */
-export const versionsCount = (app: App) => new Set(app.runs.map((r) => r.version).filter(Boolean)).size;
+/** Число версий приложения: у каждой версии свой чип на вкладке «Экраны» */
+export const versionsCount = (app: App) => runGroups(app).length;
 
-/** Подпись прогона экрана: «15–16.10.2026 · v1.26.60» */
+/** Подпись прогона экрана: «Версия 1 · 15–16.10.2026» */
 export const runLabel = (app: App, run?: number) => {
   if (run === undefined) return app.shots;
-  const r = app.runs[run];
-  return r ? [r.date, r.version].filter(Boolean).join(' · ') : app.shots;
+  const g = runGroups(app).find((x) => x.runs.includes(run));
+  return g ? `${g.name} · ${g.dates}` : app.shots;
 };
 
 /** Карточка закона на главной */

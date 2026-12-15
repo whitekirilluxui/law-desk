@@ -7,6 +7,10 @@
 /* ——— Раскладка страницы ——— */
 :root {
   --gutter: max(var(--page-padding), calc((100vw - var(--content-width)) / 2));
+  --header-h: 88px;
+}
+html {
+  scrollbar-gutter: stable;
 }
 html.is-locked {
   overflow: hidden;
@@ -30,16 +34,22 @@ html.is-locked {
 
 /* ——— Шапка ——— */
 .header {
-  position: absolute;
-  top: var(--space-24);
-  left: var(--gutter);
-  right: var(--gutter);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
   width: auto !important;
-  height: 40px;
+  height: var(--header-h);
+  padding-inline: var(--gutter);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  z-index: 2;
+  z-index: 20;
+  background-color: transparent;
+  transition: background-color var(--dur-base, 200ms) ease;
+}
+.header.is-scrolled {
+  background-color: var(--surface-primary);
 }
 .header__crumbs {
   display: flex;
@@ -216,6 +226,7 @@ html.is-locked {
   color: var(--text-secondary);
   transition:
     transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) ease,
     color var(--dur-fast) ease;
 }
 .tab--icon {
@@ -234,6 +245,35 @@ html.is-locked {
   padding-right: var(--space-2);
   white-space: nowrap;
 }
+.tab__sup {
+  font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+  font-feature-settings: 'sups' 1;
+  font-variant-position: super;
+}
+/* Табы стран: активный раскрывает подпись, остальные — только флаг */
+.tabs--collapse .tab {
+  gap: 0;
+}
+.tab__fold {
+  display: grid;
+  grid-template-columns: 0fr;
+  transition: grid-template-columns var(--dur-spring) var(--spring);
+}
+.tab__fold > .tab__label {
+  min-width: 0;
+  overflow: hidden;
+  padding-left: var(--space-8);
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease;
+}
+.tab.is-active .tab__fold {
+  grid-template-columns: 1fr;
+}
+.tab.is-active .tab__fold > .tab__label {
+  opacity: 1;
+}
 .tab.is-active,
 .tab.is-active .tab__icon {
   color: var(--text-primary);
@@ -249,6 +289,9 @@ html.is-locked {
   .tab:not(.is-active):not([aria-disabled='true']):hover,
   .tab:not(.is-active):not([aria-disabled='true']):hover .tab__icon {
     color: var(--text-primary);
+  }
+  .tab:not(.is-active):not([aria-disabled='true']):hover {
+    background: var(--element-container-2);
   }
 }
 
@@ -432,7 +475,8 @@ a.tag:active {
   gap: var(--space-16);
   width: calc(100% + 2 * var(--gutter)) !important;
   margin-inline: calc(-1 * var(--gutter));
-  padding-inline: var(--gutter);
+  padding: var(--space-8) var(--gutter);
+  margin-block: calc(-1 * var(--space-8));
   overflow-x: auto;
   scrollbar-width: none;
   justify-content: safe center;
@@ -445,6 +489,7 @@ a.tag:active {
   cursor: grabbing;
 }
 .law-card {
+  position: relative;
   flex: 0 0 272px;
   display: flex;
   flex-direction: column;
@@ -452,6 +497,37 @@ a.tag:active {
   padding: var(--space-20);
   border-radius: var(--radius-32);
   background: var(--element-container);
+}
+.law-card:not(.law-card--soon) {
+  transition: transform var(--dur-spring) var(--spring);
+}
+/* вся карточка — ссылка */
+.law-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border-radius: var(--radius-32);
+}
+.btn.law-card__link:active:not([disabled], .is-disabled) {
+  transform: none; /* растягиваемая зона ссылки не должна уменьшаться под курсором */
+}
+.law-card:not(.law-card--soon):active {
+  transform: scale(0.98);
+  transition-duration: var(--dur-press);
+}
+@media (hover: hover) and (pointer: fine) {
+  .law-card:not(.law-card--soon):hover {
+    transform: translateY(-4px);
+  }
+  .law-card:hover .law-card__link {
+    color: color-mix(in srgb, var(--text-primary) 60%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .law-card:not(.law-card--soon) {
+    transition: none;
+  }
 }
 .law-card__head {
   display: flex;
@@ -537,35 +613,74 @@ a.tag:active {
   margin: -2px;
 }
 .carousel__track {
-  display: flex;
+  position: relative;
   height: 100%;
-  transition: transform 640ms var(--ease-in-out);
+  background: var(--element-container-2);
 }
+/* Экраны лежат стопкой: новый проявляется поверх предыдущего, который остаётся непрозрачным, пока тот не закрыт */
 .carousel__track img {
-  flex: 0 0 100%;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top;
+  opacity: 0;
+  z-index: 0;
+}
+.carousel__track img.is-prev {
+  opacity: 1;
+  z-index: 1;
+}
+.carousel__track img.is-active {
+  opacity: 1;
+  z-index: 2;
+  animation: shot-in 360ms var(--ease-out) both;
+}
+.carousel__track img.is-active:first-child:not(.was-moved) {
+  animation: none;
+}
+@keyframes shot-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carousel__track img.is-active {
+    animation-duration: 1ms;
+  }
 }
 .dots {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
 }
+/* Точка 3×3 (активная 12×3), зазор 4; зона наведения шире самой точки */
 .dot {
+  position: relative;
   width: 3px;
   height: 3px;
+  margin-inline: var(--space-2);
   border-radius: var(--radius-full);
   background: var(--element-muted);
   transition:
     width var(--dur-spring) var(--spring),
     background-color var(--dur-fast) ease;
 }
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: -10px -3px;
+}
 .dot.is-active {
   width: 12px;
   background: var(--element-primary);
 }
+@media (hover: hover) and (pointer: fine) {
+  .dot:not(.is-active):hover {
+    background: var(--text-secondary);
+  }
+}
+
 .app-preview__meta {
   display: flex;
   align-items: center;
@@ -727,7 +842,7 @@ a.tag:active {
 }
 .sidebar {
   position: sticky;
-  top: var(--space-24);
+  top: calc(var(--header-h) + var(--space-24));
   flex: 0 0 326px;
 }
 .sidebar__card {
@@ -739,7 +854,7 @@ a.tag:active {
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
-  max-height: 700px;
+  max-height: calc(100dvh - var(--header-h) - 2 * var(--space-24));
   padding: var(--space-24);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -750,10 +865,10 @@ a.tag:active {
 }
 .scrollbar {
   position: absolute;
-  top: var(--space-8);
+  top: var(--space-16);
   right: var(--space-4);
-  bottom: var(--space-8);
-  width: 4px;
+  bottom: var(--space-16);
+  width: 2px;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-base, 200ms) ease;
@@ -806,7 +921,7 @@ a.tag:active {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  scroll-margin-top: var(--space-24);
+  scroll-margin-top: calc(var(--header-h) + var(--space-24));
 }
 .section-head > p {
   max-width: 440px;
@@ -816,9 +931,12 @@ a.tag:active {
 .finding {
   display: flex;
   gap: var(--space-16);
-  scroll-margin-top: var(--space-24);
+  scroll-margin-top: calc(var(--header-h) + var(--space-24));
 }
 .gallery {
+  position: sticky;
+  top: calc(var(--header-h) + var(--space-24));
+  align-self: flex-start;
   flex: 0 0 440px;
   display: flex;
   flex-direction: column;
@@ -847,10 +965,14 @@ a.tag:active {
   object-fit: cover;
   object-position: top;
   opacity: 0;
-  transition: opacity var(--dur-fast) var(--ease-out);
+  z-index: 0;
+  /* прежний экран гаснет только после того, как новый проявился поверх */
+  transition: opacity 0ms linear 200ms;
 }
 .gallery__screen img.is-active {
   opacity: 1;
+  z-index: 1;
+  transition: opacity 160ms var(--ease-out);
 }
 .gallery__caption {
   text-align: center;
@@ -904,6 +1026,7 @@ a.tag:active {
   transition: color 600ms var(--ease-out);
 }
 .finding.is-flash .finding__head h3,
+.scenario.is-flash .scenario__title > :first-child,
 .note.is-flash {
   color: var(--text-accent-2);
 }
@@ -936,6 +1059,7 @@ a.tag:active {
   flex: 0 0 440px;
 }
 .noticed__list {
+  padding-top: var(--space-8);
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -945,7 +1069,7 @@ a.tag:active {
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
-  scroll-margin-top: var(--space-24);
+  scroll-margin-top: calc(var(--header-h) + var(--space-24));
 }
 
 /* как мы снимали */
@@ -1087,7 +1211,7 @@ a.tag:active {
   display: flex;
   flex-direction: column;
   gap: var(--space-32);
-  scroll-margin-top: var(--space-24);
+  scroll-margin-top: calc(var(--header-h) + var(--space-24));
 }
 .scenario__title {
   display: flex;
@@ -1284,7 +1408,7 @@ dialog::backdrop {
 .method__scale {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: var(--space-24);
 }
 .method__cols {
   display: grid;
@@ -1295,7 +1419,7 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-16);
+  gap: var(--space-8);
 }
 .method__confirm {
   display: flex;
@@ -1304,11 +1428,33 @@ dialog::backdrop {
   text-align: center;
 }
 
-/* просмотр экрана */
+/* просмотр экрана: счёт слева сверху, закрыть справа сверху, стрелки по нижним углам — как у lab.module.agency */
 .viewer[open] {
   justify-content: center;
-  gap: var(--space-44);
   padding: var(--space-44) var(--space-20);
+}
+.viewer__counter {
+  position: absolute;
+  top: calc(var(--space-24) + 15px);
+  left: var(--space-24);
+}
+.viewer__close,
+.viewer__arrow {
+  position: absolute;
+  z-index: 1;
+}
+.viewer__close {
+  top: var(--space-24);
+  right: var(--space-24);
+}
+.viewer__arrow {
+  bottom: var(--space-24);
+}
+.viewer__arrow--prev {
+  left: var(--space-24);
+}
+.viewer__arrow--next {
+  right: var(--space-24);
 }
 .viewer__preview {
   width: 488px;
@@ -1320,7 +1466,7 @@ dialog::backdrop {
   animation: card-in var(--dur-spring) var(--spring);
 }
 .viewer__screen {
-  --h: min(682px, calc(100dvh - 330px));
+  --h: min(682px, calc(100dvh - 240px));
   height: var(--h);
   aspect-ratio: 314 / 682;
   overflow: hidden;
@@ -1368,18 +1514,6 @@ dialog::backdrop {
     opacity: 0.6;
   }
 }
-.viewer__nav,
-.viewer__arrows {
-  display: flex;
-  align-items: center;
-}
-.viewer__nav {
-  gap: var(--space-24);
-}
-.viewer__arrows {
-  gap: var(--space-8);
-}
-
 /* ——— Подвал ——— */
 .cta {
   display: flex;
@@ -1605,11 +1739,10 @@ dialog::backdrop {
     text-align: center;
   }
   .viewer[open] {
-    gap: var(--space-24);
-    padding-block: var(--space-24);
+    padding-block: var(--space-24) calc(var(--space-24) * 2 + 46px);
   }
   .viewer__screen {
-    --h: min(682px, calc(100dvh - 300px));
+    --h: min(682px, calc(100dvh - 330px));
   }
 }
 .hero--home {
