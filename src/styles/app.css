@@ -372,6 +372,9 @@ a.tag:active {
 }
 
 /* ——— Главная ——— */
+.hero__heading h1 {
+  max-width: 860px;
+}
 .hero__heading {
   display: flex;
   flex-direction: column;
@@ -459,6 +462,9 @@ a.tag:active {
   align-items: flex-start;
   gap: var(--space-12);
 }
+.law-card__head > p:nth-of-type(1) {
+  min-height: 48px;
+}
 .law-card__refs {
   display: flex;
   flex-direction: column;
@@ -468,14 +474,19 @@ a.tag:active {
 .law-card__refs > div {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-12);
   height: 20px;
 }
 .law-card__refs dd {
   margin: 0;
+  text-align: right;
 }
 .law-card__apps {
   display: inline-flex;
+}
+.law-card__apps .app-icon {
+  box-shadow: 0 0 0 1px var(--element-container);
 }
 .law-card__apps .app-icon + .app-icon {
   margin-left: -4px;
@@ -516,6 +527,7 @@ a.tag:active {
   background: var(--element-container);
 }
 .app-preview__screen {
+  box-sizing: content-box;
   width: 230px;
   height: 500px;
   overflow: hidden;
@@ -525,6 +537,7 @@ a.tag:active {
 }
 .app-preview__screen--plain {
   border-color: transparent;
+  margin: -2px;
 }
 .carousel__track {
   display: flex;
@@ -704,8 +717,7 @@ a.tag:active {
   align-items: flex-start;
   gap: var(--space-16);
 }
-.findings,
-.shots {
+.findings {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -759,6 +771,9 @@ a.tag:active {
   flex-direction: column;
   gap: var(--space-16);
   scroll-margin-top: var(--space-24);
+}
+.section-head > p {
+  max-width: 440px;
 }
 
 /* находка */
@@ -1299,10 +1314,12 @@ dialog::backdrop {
   gap: var(--space-8);
   width: 488px;
   max-width: 100%;
+  text-align: center;
 }
 .viewer__meta {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-8);
 }
 .viewer__link {

@@ -16,7 +16,9 @@ const preview = (a: App) => {
   const list = a.screens.filter((s) => used.has(s.id));
   return (list.length >= 4 ? list : a.screens).slice(0, 4);
 };
-const laws = [...LAWS_IN_USE.map((id) => ({ id, soon: false })), ...LAWS_PLANNED.map((id) => ({ id, soon: true }))];
+const ORDER = ['353', 'mica', '283', 'uk-bnpl', 'uz-pp294', '152', 'ccd2', '218', 'tfr', '161', '115', 'zozpp', '31'];
+const soonSet = new Set<string>(LAWS_PLANNED);
+const laws = ORDER.filter((id) => (LAWS_IN_USE as string[]).includes(id) || soonSet.has(id)).map((id) => ({ id: id as keyof typeof LAWS, soon: soonSet.has(id) }));
 ---
 
 <Base title="Module Lab — как финтех-приложения выполняют закон">
@@ -24,7 +26,7 @@ const laws = [...LAWS_IN_USE.map((id) => ({ id, soon: false })), ...LAWS_PLANNED
     <section class="hero hero--home">
       <Header />
       <div class="hero__heading">
-        <h1 class="t-h2">Как финтех-приложения выполняют закон — экран за экраном</h1>
+        <h1 class="t-h2">Как финтех-приложения выполняют закон<span class="c-secondary"> — экран за экраном</span></h1>
         <p class="t-body-m c-secondary">Реальные финтех-сценарии, снятые на своих аккаунтах и разобранные по статьям закона</p>
       </div>
 
@@ -36,9 +38,9 @@ const laws = [...LAWS_IN_USE.map((id) => ({ id, soon: false })), ...LAWS_PLANNED
             label="Страна"
             tabs={[
               { id: 'all', label: 'Все нормы', icon: 'globe' },
-              { id: 'ru', label: JURS.ru.name, icon: 'flag-ru', iconOnly: true },
               { id: 'eu', label: JURS.eu.name, icon: 'flag-eu', iconOnly: true },
               { id: 'uk', label: JURS.uk.name, icon: 'flag-uk', iconOnly: true },
+              { id: 'ru', label: JURS.ru.name, icon: 'flag-ru', iconOnly: true },
               { id: 'uz', label: JURS.uz.name, icon: 'flag-uz', iconOnly: true },
             ]}
           />
@@ -98,7 +100,7 @@ const laws = [...LAWS_IN_USE.map((id) => ({ id, soon: false })), ...LAWS_PLANNED
                       </div>
                     </div>
                     <div class="dots" aria-hidden="true">{shots.map((_, i) => <span class:list={['dot', i === 0 && 'is-active']} />)}</div>
-                    <div class="app-preview__meta">
+                    <div class="app-preview__meta app-preview__meta--corner">
                       <Tag size="s">Обновлено {updatedAt(a)}</Tag>
                       {v > 0 && <Tag size="s">{plural(v, 'Версия', 'Версии', 'Версий')}</Tag>}
                     </div>
