@@ -49,7 +49,7 @@ const quote = (t: string) => (/^[«"]/.test(t.trim()) ? t : `«${t.replace(/\s+$
       <Label icon="scales">Что говорит закон</Label>
       <div class="indent block__law">
         {f.quotes?.length ? (
-          <div class="block__quotes">{f.quotes.map((q) => <p class="t-body-s c-secondary">{q.ref}: {quote(q.text)}</p>)}</div>
+          <div class="block__quotes">{f.quotes.map((q) => <p class="t-body-s c-secondary"><span class="c-info">{q.ref}:</span> {quote(q.text)}</p>)}</div>
         ) : f.rule && <p class="t-body-s c-secondary">{f.rule} <span class="c-tertiary">(пересказ)</span></p>}
         {f.ours && <p class="t-body-s">{f.ours}</p>}
       </div>

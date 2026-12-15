@@ -6,7 +6,7 @@ import Effort from './Effort.astro';
 import Button from './Button.astro';
 
 const criteria = [
-  { icon: 'person-circle', text: 'Свой аккаунт. Проходим регистрацию, подтверждаем личность и платим реальными деньгами — без тестовых стендов.' },
+  { icon: 'person-circle', text: 'Свой аккаунт. Проходим регистрацию, подтверждаем личность и платим реальными деньгами. Без тестовых стендов.' },
   { icon: 'video-camera', text: 'Запись экрана. Снимаем прогон на видео и вырезаем экраны из записи. У каждого — дата, версия и условия.' },
   { icon: 'scales', text: 'Закон дословно. В кавычках — сама статья, сверенная с официальным текстом. Всё остальное — наше прочтение, и мы это помечаем.' },
   { icon: 'eye-slash', text: 'Без персональных данных. Имена, документы, телефоны, кошельки и QR-коды закрываем до публикации.' },
@@ -28,7 +28,7 @@ const efforts = [
     <div class="method__head">
       <div class="method__title">
         <h2 class="t-h3" id="method-title">Как мы делаем разбор</h2>
-        <p class="t-body-m c-secondary">Каждое приложение и каждый закон проверяем одинаково, поэтому разборы можно сравнивать между собой.</p>
+        <p class="t-body-m c-secondary">Каждое приложение и каждый закон проверяем одинаково, поэтому разборы можно сравнивать между собой</p>
       </div>
       <button class="icon-btn" type="button" aria-label="Закрыть" data-modal-close><Icon name="x" /></button>
     </div>
@@ -38,11 +38,11 @@ const efforts = [
         {criteria.map((c) => (
           <li class="method__plate">
             <Icon name={c.icon} class="method__icon" />
-            <p class="t-body-s">{c.text}</p>
+            <p class="t-body-s c-secondary"><span class="c-primary">{c.text.split(". ")[0]}.</span> {c.text.split(". ").slice(1).join(". ")}</p>
           </li>
         ))}
       </ul>
-      <p class="t-body-xs c-tertiary">Мы не пишем, что приложение нарушает закон: это решает регулятор или суд. Вердикт — то, что мы сделали бы на своём ревью.</p>
+      <p class="t-body-xs c-tertiary">Мы не пишем, что приложение нарушает закон: это решает регулятор или суд. Вердикт — то, что мы сделали бы на своём ревью</p>
     </div>
 
     <section class="method__scale">

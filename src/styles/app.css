@@ -372,9 +372,6 @@ a.tag:active {
 }
 
 /* ——— Главная ——— */
-.hero__heading h1 {
-  max-width: 860px;
-}
 .hero__heading {
   display: flex;
   flex-direction: column;
@@ -508,7 +505,7 @@ a.tag:active {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-16);
+  gap: var(--space-44) var(--space-16);
 }
 .app-card__link {
   display: flex;
@@ -611,6 +608,10 @@ a.tag:active {
   align-items: center;
   gap: var(--space-16);
   text-align: center;
+}
+.intro__heading--app > p {
+  width: 100%;
+  min-height: 48px;
 }
 .app-title {
   display: flex;
