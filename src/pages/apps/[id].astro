@@ -257,7 +257,7 @@ const crumbs = [{ label: 'Приложения', href: '/#apps-title' }, { label
         </div>
 
         <aside class="sidebar" aria-label="Оглавление разбора">
-          <div class="sidebar__card" data-spy>
+          <div class="sidebar__card" data-spy><div class="sidebar__scroll" data-scroll>
             {risks.length > 0 && (
               <div class="sidebar__group">
                 <Label tone="critical" icon="exclamation-triangle">Где есть риск</Label>
@@ -271,7 +271,7 @@ const crumbs = [{ label: 'Приложения', href: '/#apps-title' }, { label
                 <ul class="links">{works.map((f) => <li><a class="t-body-s" href={`#${f.id}`} data-spy-link={f.id}>{f.title}</a></li>)}</ul>
               </div>
             )}
-          </div>
+          </div></div>
         </aside>
       </div>
     </section>
@@ -312,7 +312,7 @@ const crumbs = [{ label: 'Приложения', href: '/#apps-title' }, { label
           ))}
         </div>
         <aside class="sidebar" aria-label="Сценарии">
-          <div class="sidebar__card">
+          <div class="sidebar__card"><div class="sidebar__scroll" data-scroll>
             <div class="sidebar__group">
               <p class="t-caption c-secondary">Сценарии</p>
               <ul class="links links--counts">
@@ -323,7 +323,7 @@ const crumbs = [{ label: 'Приложения', href: '/#apps-title' }, { label
                 ))}
               </ul>
             </div>
-          </div>
+          </div></div>
         </aside>
       </div>
     </section>

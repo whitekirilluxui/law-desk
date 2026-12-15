@@ -295,3 +295,37 @@ $$<HTMLAnchorElement>('.action').forEach((a) =>
     }, 400);
   }),
 );
+
+/* ——— Оглавление: внутренний скролл с контролом, который появляется при наведении ——— */
+document.querySelectorAll<HTMLElement>('.sidebar__card').forEach((card) => {
+  const area = card.querySelector<HTMLElement>('[data-scroll]');
+  if (!area) return;
+  const bar = document.createElement('div');
+  bar.className = 'scrollbar';
+  bar.setAttribute('aria-hidden', 'true');
+  const thumb = document.createElement('div');
+  thumb.className = 'scrollbar__thumb';
+  bar.append(thumb);
+  card.append(bar);
+  let hideTimer = 0;
+  const update = () => {
+    const { scrollHeight, clientHeight, scrollTop } = area;
+    const scrollable = scrollHeight > clientHeight + 1;
+    card.classList.toggle('is-scrollable', scrollable);
+    if (!scrollable) return;
+    const track = bar.clientHeight;
+    const h = Math.max(32, (clientHeight / scrollHeight) * track);
+    const y = (scrollTop / (scrollHeight - clientHeight)) * (track - h);
+    thumb.style.height = `${h}px`;
+    thumb.style.transform = `translateY(${y}px)`;
+  };
+  area.addEventListener('scroll', () => {
+    update();
+    card.classList.add('is-scrolling');
+    clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(() => card.classList.remove('is-scrolling'), 700);
+  }, { passive: true });
+  card.addEventListener('pointerenter', update);
+  new ResizeObserver(update).observe(area);
+  update();
+});
