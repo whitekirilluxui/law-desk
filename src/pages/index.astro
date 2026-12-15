@@ -21,7 +21,7 @@ const soonSet = new Set<string>(LAWS_PLANNED);
 const laws = ORDER.filter((id) => (LAWS_IN_USE as string[]).includes(id) || soonSet.has(id)).map((id) => ({ id: id as keyof typeof LAWS, soon: soonSet.has(id) }));
 ---
 
-<Base title="Module Lab — как финтех-приложения выполняют закон">
+<Base title="Скоуп Lab — как финтех-приложения выполняют закон">
   <main>
     <section class="hero hero--home">
       <Header />
