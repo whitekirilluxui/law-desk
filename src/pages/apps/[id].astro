@@ -183,7 +183,7 @@ const crumbs = [{ label: '', lawSlot: true }, { label: app.name, icon: app.logo 
                 <div class="noticed__list">
                   {notes.map((f) => (
                     <div class="note" id={f.id}>
-                      <Label tone="default" icon={f.verdict === 'unchecked' ? 'exclamation-circle' : 'bug'} as="h3">{f.title}</Label>
+                      <Label tone="default" icon={f.verdict === 'unchecked' ? 'exclamation-circle' : 'eye'} as="h3">{f.title}</Label>
                       <p class="t-body-s c-secondary indent">{f.saw}{f.means ? ` ${f.means}` : ''}</p>
                     </div>
                   ))}

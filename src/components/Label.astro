@@ -3,10 +3,11 @@
 import Icon, { type IconName } from './Icon.astro';
 interface Props { tone?: 'muted' | 'default' | 'critical' | 'success'; icon: IconName; as?: string; class?: string }
 const { tone = 'muted', icon, as: As = 'p', class: className } = Astro.props;
-const hasStatus = Astro.slots.has('status');
+// статус — только если слот реально отрисовал содержимое (иначе остаётся лишняя точка)
+const status = Astro.slots.has('status') ? (await Astro.slots.render('status')).trim() : '';
 ---
 <As class:list={['label', `label--${tone}`, 't-caption', className]}>
   <Icon name={icon} size={20} class="label__icon" />
   <span class="label__text"><slot /></span>
-  {hasStatus && <><span class="label__dot" aria-hidden="true">·</span><slot name="status" /></>}
+  {status && <><span class="label__dot" aria-hidden="true">·</span><Fragment set:html={status} /></>}
 </As>
