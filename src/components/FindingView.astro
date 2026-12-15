@@ -9,14 +9,18 @@ import Priority from './Priority.astro';
 import Effort from './Effort.astro';
 import { FLOWS, type App, type Finding } from '../data/apps';
 import { NORMS } from '../data/norms';
+import { LAWS } from '../data/queries';
+const FLAG = { ru: 'flag-ru', eu: 'flag-eu', uk: 'flag-uk', uz: 'flag-uz' } as const;
 
 interface Props { f: Finding; app: App }
 const { f, app } = Astro.props;
 const shots = f.screens.map((id) => app.screens.find((s) => s.id === id)!).filter(Boolean);
-const flows = [f.flow, ...(f.alsoFlows ?? [])].filter((x) => x !== 'other');
+// один тег сценария — основной; остальные темы находки на странице не дублируем
+const flows = f.flow === 'other' ? [] : [f.flow];
 const risk = f.verdict === 'counsel';
 // Ссылка на первоисточник для цитаты: берём норму находки с тем же законом и статьёй, иначе первую подходящую
 const fNorms = f.norms.map((id) => NORMS.find((n) => n.id === id)).filter((n): n is NonNullable<typeof n> => !!n);
+const laws = [...new Set(f.norms.map((id) => NORMS.find((n) => n.id === id)?.law).filter((l): l is NonNullable<typeof l> => !!l))];
 const article = (t: string) => t.match(/ст\.\s*([\d.]+)/i)?.[1];
 const sourceOf = (ref: string) => {
   const law = ref.match(/\d+-ФЗ|ЗоЗПП/)?.[0];
@@ -50,8 +54,11 @@ const quote = (t: string) => (/^[«"]/.test(t.trim()) ? t : `«${t.replace(/\s+$
   <div class="finding__body">
     <div class="finding__head">
       <h3 class="t-h3">{f.title}</h3>
-      {flows.length > 0 && (
-        <div class="finding__tags">{flows.map((fl) => <Tag size="m" icon="shuffle" href={`#sc-${fl}`} class="tag--link" data-scenario-link>{FLOWS[fl]}</Tag>)}</div>
+      {(flows.length > 0 || laws.length > 0) && (
+        <div class="finding__tags">
+          {flows.map((fl) => <Tag size="m" icon="shuffle" href={`#sc-${fl}`} class="tag--link" data-scenario-link>{FLOWS[fl]}</Tag>)}
+          {laws.map((l) => <Tag size="m" icon={FLAG[LAWS[l].jur]} href={`/laws/${l}/`} class="tag--link">{LAWS[l].tag}</Tag>)}
+        </div>
       )}
     </div>
     {f.lead && <p class="t-body-m">{f.lead}</p>}
