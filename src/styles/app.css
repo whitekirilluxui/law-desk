@@ -246,11 +246,16 @@ html.is-locked {
   white-space: nowrap;
 }
 .tab__sup {
-  font-size: inherit;
-  line-height: inherit;
+  position: relative;
+  top: -0.5em;
+  margin-left: 2px;
+  font-size: 0.65em;
+  line-height: 0;
   vertical-align: baseline;
-  font-feature-settings: 'sups' 1;
-  font-variant-position: super;
+  color: var(--text-secondary);
+}
+.tab.is-active .tab__sup {
+  color: var(--text-primary);
 }
 /* Табы стран: активный раскрывает подпись, остальные — только флаг */
 .tabs--collapse .tab {
@@ -261,10 +266,16 @@ html.is-locked {
   grid-template-columns: 0fr;
   transition: grid-template-columns var(--dur-spring) var(--spring);
 }
+.tab__label--fold {
+  padding-right: 0;
+}
+.tab__text {
+  display: block;
+  padding: 0 var(--space-2) 0 var(--space-8);
+}
 .tab__fold > .tab__label {
   min-width: 0;
   overflow: hidden;
-  padding-left: var(--space-8);
   opacity: 0;
   transition: opacity var(--dur-fast) ease;
 }
@@ -323,6 +334,20 @@ html.is-locked {
 .tag--m .tag__icon {
   color: var(--icon-primary);
 }
+/* тег-ссылка на сценарий: просторнее и вторичного цвета */
+.tag--link {
+  padding: var(--space-8) var(--space-12);
+  color: var(--text-secondary);
+}
+.tag--link.tag--icon {
+  padding-left: var(--space-8);
+}
+.tag--link .tag__icon {
+  color: var(--icon-secondary);
+}
+.tag--link.tag--m {
+  color: var(--text-secondary);
+}
 a.tag {
   transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-fast) ease;
 }
@@ -332,6 +357,11 @@ a.tag:active {
 @media (hover: hover) and (pointer: fine) {
   a.tag:hover {
     opacity: 0.6;
+  }
+  .law-ref:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 }
 
@@ -686,6 +716,11 @@ a.tag:active {
   align-items: center;
   gap: var(--space-8);
 }
+.app-preview__jur {
+  position: absolute;
+  top: var(--space-16);
+  right: var(--space-16);
+}
 .app-preview__meta--corner {
   position: absolute;
   top: var(--space-16);
@@ -868,7 +903,7 @@ a.tag:active {
   top: var(--space-16);
   right: var(--space-4);
   bottom: var(--space-16);
-  width: 2px;
+  width: 3px;
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur-base, 200ms) ease;
@@ -1428,6 +1463,12 @@ dialog::backdrop {
   text-align: center;
 }
 
+/* фон просмотра плотнее и размытее: шапка и страница под ним не конкурируют со счётчиком */
+.viewer[open] {
+  background: color-mix(in srgb, var(--surface-primary) 90%, transparent);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
 /* просмотр экрана: счёт слева сверху, закрыть справа сверху, стрелки по нижним углам — как у lab.module.agency */
 .viewer[open] {
   justify-content: center;
@@ -1435,8 +1476,11 @@ dialog::backdrop {
 }
 .viewer__counter {
   position: absolute;
-  top: calc(var(--space-24) + 15px);
+  top: var(--space-24);
   left: var(--space-24);
+  display: flex;
+  align-items: center;
+  height: 46px; /* как у кнопки закрытия — центры на одной линии */
 }
 .viewer__close,
 .viewer__arrow {
@@ -1457,21 +1501,21 @@ dialog::backdrop {
   right: var(--space-24);
 }
 .viewer__preview {
-  width: 488px;
+  width: 560px;
   max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-32);
+  gap: var(--space-24);
   animation: card-in var(--dur-spring) var(--spring);
 }
 .viewer__screen {
-  --h: min(682px, calc(100dvh - 240px));
+  --h: min(860px, calc(100dvh - 190px));
   height: var(--h);
   aspect-ratio: 314 / 682;
   overflow: hidden;
   border: 2px solid var(--border-primary);
-  border-radius: var(--radius-40);
+  border-radius: var(--radius-32);
   background: var(--element-container);
 }
 .viewer__screen img {
@@ -1496,7 +1540,7 @@ dialog::backdrop {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  width: 488px;
+  width: 560px;
   max-width: 100%;
   text-align: center;
 }

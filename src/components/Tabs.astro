@@ -26,8 +26,8 @@ const { tabs, active, name, class: className, label, collapse } = Astro.props;
         aria-label={t.iconOnly || collapse ? t.label : undefined}
       >
         {t.icon && <span class="tab__icon"><Icon name={t.icon} size={32} /></span>}
-        {!t.iconOnly && collapse && <span class="tab__fold"><span class="tab__label t-body-s">{t.label}</span></span>}
-        {!t.iconOnly && !collapse && <span class="tab__label t-body-s">{t.label}{t.sup && <> <sup class="tab__sup">{t.sup}</sup></>}</span>}
+        {!t.iconOnly && collapse && <span class="tab__fold"><span class="tab__label tab__label--fold t-body-s"><span class="tab__text">{t.label}</span></span></span>}
+        {!t.iconOnly && !collapse && <span class="tab__label t-body-s">{t.label}{t.sup && <sup class="tab__sup">{t.sup}</sup>}</span>}
       </El>
     );
   })}

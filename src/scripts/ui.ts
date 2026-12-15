@@ -360,7 +360,7 @@ document.querySelectorAll<HTMLElement>('.sidebar__card').forEach((card) => {
     card.classList.toggle('is-scrollable', scrollable);
     if (!scrollable) return;
     const track = bar.clientHeight;
-    const h = Math.max(32, (clientHeight / scrollHeight) * track);
+    const h = Math.min(56, Math.max(28, (clientHeight / scrollHeight) * track));
     const y = (scrollTop / (scrollHeight - clientHeight)) * (track - h);
     thumb.style.height = `${h}px`;
     thumb.style.transform = `translateY(${y}px)`;
@@ -382,4 +382,25 @@ document.querySelectorAll<HTMLElement>('.sidebar__card').forEach((card) => {
   const tick = () => header?.classList.toggle('is-scrolled', scrollY > 4);
   addEventListener('scroll', tick, { passive: true });
   tick();
+}
+
+/* ——— Крошки: если на приложение пришли со страницы закона — LAB / закон / приложение ——— */
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLElement>('[data-from-law]');
+  if (!a) return;
+  try { sessionStorage.setItem('lab:law', JSON.stringify({ href: location.pathname, label: a.dataset.fromLaw })); } catch {}
+});
+{
+  const link = $('[data-law-link]') as HTMLAnchorElement | null;
+  if (link) {
+    try {
+      const ref = document.referrer ? new URL(document.referrer) : null;
+      const saved = JSON.parse(sessionStorage.getItem('lab:law') ?? 'null');
+      if (ref && ref.origin === location.origin && ref.pathname.startsWith('/laws/') && saved?.href === ref.pathname) {
+        link.href = saved.href;
+        link.textContent = saved.label;
+        $$('[data-law-crumb]').forEach((el) => (el.hidden = false));
+      }
+    } catch {}
+  }
 }

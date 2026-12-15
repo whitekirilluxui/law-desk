@@ -55,7 +55,7 @@ const preview = (a: App) => {
           const v = versionsCount(a);
           return (
             <li class="app-card">
-              <a class="app-card__link" href={`/apps/${a.id}/`}>
+              <a class="app-card__link" href={`/apps/${a.id}/`} data-from-law={law.tag}>
                 <div class="app-preview app-preview--law" data-carousel data-offset={k * 400}>
                   <div class="app-preview__screen app-preview__screen--plain">
                     <div class="carousel__track">
@@ -67,6 +67,7 @@ const preview = (a: App) => {
                     <Tag size="s">Обновлено {updatedAt(a)}</Tag>
                     {v > 0 && <Tag size="s">{plural(v, 'Версия', 'Версии', 'Версий')}</Tag>}
                   </div>
+                <Tag size="s" class="app-preview__jur">{JURS[a.jur].name}</Tag>
                 </div>
                 <div class="doc-head doc-head--tall">
                   <AppIcon src={a.logo} size={46} />

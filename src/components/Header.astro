@@ -5,7 +5,7 @@
  */
 import Icon from './Icon.astro';
 
-interface Crumb { label: string; href?: string; icon?: string }
+interface Crumb { label: string; href?: string; icon?: string; /** подставляется скриптом: закон, через который пришли на страницу */ lawSlot?: boolean }
 interface Props { crumbs?: Crumb[] }
 const { crumbs = [] } = Astro.props;
 const base = import.meta.env.BASE_URL;
@@ -16,7 +16,12 @@ const base = import.meta.env.BASE_URL;
     <a class="header__logo" href={base} aria-label="Скоуп — на главную"><Icon name="logo" width={87} height={16} /></a>
     <span class="header__slash" aria-hidden="true">/</span>
     <a class="header__crumb" href={base}>Lab</a>
-    {crumbs.map((c) => (
+    {crumbs.map((c) => c.lawSlot ? (
+      <>
+        <span class="header__slash" aria-hidden="true" data-law-crumb hidden>/</span>
+        <a class="header__crumb" href={base} data-law-crumb data-law-link hidden></a>
+      </>
+    ) : (
       <>
         <span class="header__slash" aria-hidden="true">/</span>
         {c.href ? (
