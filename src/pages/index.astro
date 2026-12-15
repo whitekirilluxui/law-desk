@@ -105,7 +105,7 @@ const laws = ORDER.filter((id) => (LAWS_IN_USE as string[]).includes(id) || soon
                       <Tag size="s">Обновлено {updatedAt(a)}</Tag>
                       {v > 0 && <Tag size="s">{plural(v, 'Версия', 'Версии', 'Версий')}</Tag>}
                     </div>
-                  <Tag size="s" icon={FLAG[a.jur]} class="app-preview__jur">{JURS[a.jur].name}</Tag>
+                  <Icon name={FLAG[a.jur]} size={24} class="app-preview__jur" label={JURS[a.jur].name} />
                   </div>
                   <div class="doc-head">
                     <AppIcon src={a.logo} size={46} />

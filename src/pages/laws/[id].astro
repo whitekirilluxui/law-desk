@@ -7,6 +7,7 @@ import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Tabs from '../../components/Tabs.astro';
 import Tag from '../../components/Tag.astro';
+import Icon from '../../components/Icon.astro';
 import AppIcon from '../../components/AppIcon.astro';
 import { JURS } from '../../data/jurisdictions';
 import { appNorms, usedScreens, type App } from '../../data/apps';
@@ -67,7 +68,7 @@ const preview = (a: App) => {
                     <Tag size="s">Обновлено {updatedAt(a)}</Tag>
                     {v > 0 && <Tag size="s">{plural(v, 'Версия', 'Версии', 'Версий')}</Tag>}
                   </div>
-                <Tag size="s" icon={FLAG[a.jur]} class="app-preview__jur">{JURS[a.jur].name}</Tag>
+                <Icon name={FLAG[a.jur]} size={24} class="app-preview__jur" label={JURS[a.jur].name} />
                 </div>
                 <div class="doc-head doc-head--tall">
                   <AppIcon src={a.logo} size={46} />
