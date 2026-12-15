@@ -718,6 +718,7 @@ a.tag:active {
 }
 .app-preview__jur {
   position: absolute;
+  padding-block: var(--space-2); /* флаг 20 px — высота тега как у соседей */
   top: var(--space-16);
   right: var(--space-16);
 }
