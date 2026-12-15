@@ -760,8 +760,14 @@ a.tag:active {
   text-align: center;
 }
 .intro__heading--app > p {
-  width: 100%;
   min-height: 48px;
+}
+/* подзаголовки страниц — фиксированная колонка, не растягиваются на весь экран */
+.hero__heading > p,
+.intro__heading > p {
+  width: 100%;
+  max-width: 688px;
+  text-wrap: balance;
 }
 .app-title {
   display: flex;
