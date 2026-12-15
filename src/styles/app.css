@@ -1311,6 +1311,8 @@ dialog::backdrop {
   padding: var(--space-44) var(--space-20);
 }
 .viewer__preview {
+  width: 488px;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1463,5 +1465,170 @@ dialog::backdrop {
   .viewer__preview {
     animation-name: overlay-in !important;
     animation-duration: var(--dur-fast) !important;
+  }
+}
+
+/* ——— Адаптив ———
+   Макеты нарисованы на 1440. Ниже раскладка перестраивается по той же сетке отступов:
+   1180 — находки и отчёт в одну колонку, сводка 2×2; 900 — без боковой колонки; 767 — поля 20, один столбец. */
+@media (max-width: 1180px) {
+  .finding {
+    flex-direction: column;
+    gap: var(--space-24);
+  }
+  .gallery {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+  }
+  .finding__body {
+    width: 100%;
+  }
+  .noticed,
+  .report__inner {
+    flex-direction: column;
+  }
+  .section-head--side,
+  .report__card {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-32);
+  }
+  .summary__divider {
+    display: none;
+  }
+  .summary__col {
+    min-height: 0;
+  }
+  .shot-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .columns {
+    flex-direction: column;
+  }
+  .sidebar {
+    display: none;
+  }
+  .findings {
+    width: 100%;
+  }
+  .app-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-preview {
+    padding-inline: var(--space-16);
+  }
+  .method__cols {
+    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+  }
+}
+@media (max-width: 767px) {
+  :root {
+    --page-padding: 20px;
+  }
+  .hero {
+    gap: var(--space-44);
+    padding-top: var(--space-100);
+  }
+  .hero__heading h1 br {
+    display: none;
+  }
+  .filters {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .search__input {
+    width: min(280px, calc(100vw - 2 * var(--page-padding) - 72px));
+  }
+  .tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .header__crumbs:has([aria-current]) .header__crumb:not([aria-current]),
+  .header__crumbs:has([aria-current]) .header__slash:not(:nth-last-child(2)) {
+    display: none;
+  }
+  .header__crumbs {
+    overflow: hidden;
+  }
+  .header__crumb {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header__actions {
+    flex: 0 0 auto;
+    gap: var(--space-12);
+  }
+  .avatar {
+    display: none;
+  }
+  .gallery {
+    padding-inline: 0;
+  }
+  .finding__head h3,
+  .section-head h2,
+  .section-head h3 {
+    overflow-wrap: anywhere;
+  }
+  .method[open] {
+    padding-top: var(--space-24);
+  }
+  .method__card {
+    padding: var(--space-24) var(--space-20);
+  }
+  .method__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cta__buttons {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .cta__legal {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    text-align: center;
+  }
+  .viewer[open] {
+    gap: var(--space-24);
+    padding-block: var(--space-24);
+  }
+  .viewer__screen {
+    --h: min(682px, calc(100dvh - 300px));
+  }
+}
+.hero--home {
+  overflow-x: clip;
+}
+.thumbs {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+@media (max-width: 767px) {
+  .search__input {
+    z-index: 3;
+    left: auto;
+    right: 0;
+    top: calc(100% + var(--space-8));
+    clip-path: inset(0 0 100% 0 round var(--radius-full));
+  }
+  .search.is-open .search__input {
+    clip-path: inset(0 0 0 0 round var(--radius-full));
   }
 }

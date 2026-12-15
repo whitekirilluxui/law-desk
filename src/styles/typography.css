@@ -26,10 +26,8 @@
   .t-body-l { font-size: 18px; line-height: 26px; }
   .t-body-m, .t-body-m-bold { font-size: 16px; line-height: 22px; }
   .t-body-s, .t-body-s-bold { font-size: 14px; line-height: 22px; letter-spacing: -0.2px; }
-  .t-body-xs { font-size: 13px; line-height: 16px; letter-spacing: -0.2px; }
-  .t-caption { font-size: 12px; line-height: 16px; }
-  .t-caption-s { font-size: 12px; line-height: 14px; }
-  .t-caption-xs { font-size: 11px; line-height: 14px; }
+  .t-body-xs { font-size: 14px; line-height: 20px; }
+  .t-caption { font-size: 14px; line-height: 20px; }
   .t-display { font-size: 32px; line-height: 38px; letter-spacing: -0.5px; }
 }
 
