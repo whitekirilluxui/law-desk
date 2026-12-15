@@ -1472,7 +1472,7 @@ dialog::backdrop {
 /* просмотр экрана: счёт слева сверху, закрыть справа сверху, стрелки по нижним углам — как у lab.module.agency */
 .viewer[open] {
   justify-content: center;
-  padding: var(--space-44) var(--space-20);
+  padding: var(--space-24) var(--space-20);
 }
 .viewer__counter {
   position: absolute;
@@ -1510,7 +1510,7 @@ dialog::backdrop {
   animation: card-in var(--dur-spring) var(--spring);
 }
 .viewer__screen {
-  --h: min(860px, calc(100dvh - 190px));
+  --h: min(980px, calc(100dvh - 140px));
   height: var(--h);
   aspect-ratio: 314 / 682;
   overflow: hidden;
