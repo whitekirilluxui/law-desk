@@ -1,55 +1,55 @@
 /*
- * Токены Скоуп Lab — из Figma Skoup Lab (коллекции Color · Dark, Spacing, Radius, Adaptive).
+ * Токены Скоуп Lab — из Figma Skoup Lab (коллекции Color · Light, Spacing, Radius, Adaptive).
  * Группы цвета: text — текст; surface — только фоны интерфейса (2 шт.); element — плашки, карточки,
  * теги и контейнеры; border — обводки; icon — иконки. Имена совпадают с Figma: --text-primary = text/primary.
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   /* text */
-  --text-primary: #ffffff;
-  --text-secondary: #939393;
-  --text-tertiary: #767676;
-  --text-primary-inversion: #151515;
+  --text-primary: #151515;
+  --text-secondary: #767676;
+  --text-tertiary: #888888;
+  --text-primary-inversion: #ffffff;
   --text-secondary-inversion: #888888;
-  --text-accent-1: #2fd46f;
-  --text-accent-2: #80c8ff;
-  --text-accent-3: #ffb02e;
-  --text-error: #ff7a83;
+  --text-accent-1: #00bb4b;
+  --text-accent-2: #4f82ff;
+  --text-accent-3: #f19500;
+  --text-error: #ff1a29;
 
   /* surface — фоны интерфейса */
-  --surface-primary: #151515;
-  --surface-secondary: #1a1a1a;
+  --surface-primary: #ffffff;
+  --surface-secondary: #f7f7f7;
 
   /* element — плашки, карточки, кнопки, теги */
-  --element-primary: #ffffff;
-  --element-primary-hover: #f7f7f7;
-  --element-primary-inversion: #151515;
-  --element-secondary: #888888;
-  --element-container: #1a1a1a;
-  --element-container-2: #1f1f1f;
-  --element-elevated: #2e2e2e;
-  --element-muted: #2e2e2e;
+  --element-primary: #151515;
+  --element-primary-hover: #1f1f1f;
+  --element-primary-inversion: #ffffff;
+  --element-secondary: #939393;
+  --element-container: #f7f7f7;
+  --element-container-2: #fbfbfb;
+  --element-elevated: #ececec;
+  --element-muted: #ececec;
   --element-accent: #4f9560;
-  --element-success: #2fd46f;
-  --element-orange: #ffb02e;
-  --element-error: #ff7a83;
+  --element-success: #00bb4b;
+  --element-orange: #f19500;
+  --element-error: #ff4d58;
   --element-overlay: rgb(0 0 0 / 80%);
   --static-white: #ffffff;
 
   /* border */
-  --border-primary: #262626;
-  --border-secondary: #2e2e2e;
-  --border-error: #ff7a83;
+  --border-primary: #f4f4f4;
+  --border-secondary: #e0e0e0;
+  --border-error: #ff4d58;
 
   /* icon */
-  --icon-primary: #ffffff;
-  --icon-secondary: #939393;
+  --icon-primary: #151515;
+  --icon-secondary: #767676;
   --icon-muted: #888888;
-  --icon-inversion: #151515;
-  --icon-success: #2fd46f;
-  --icon-warning: #ffb02e;
-  --icon-error: #ff7a83;
+  --icon-inversion: #ffffff;
+  --icon-success: #00bb4b;
+  --icon-warning: #f19500;
+  --icon-error: #ff1a29;
 
   /* spacing */
   --space-2: 2px;

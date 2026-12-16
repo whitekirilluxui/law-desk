@@ -1472,7 +1472,7 @@ dialog::backdrop {
 
 /* фон просмотра плотнее и размытее: шапка и страница под ним не конкурируют со счётчиком */
 .viewer[open] {
-  background: color-mix(in srgb, var(--surface-primary) 90%, transparent);
+  background: color-mix(in srgb, var(--surface-primary) 97%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
