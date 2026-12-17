@@ -1637,6 +1637,20 @@ dialog::backdrop {
   color: var(--text-secondary-inversion);
 }
 
+.cta__note {
+  max-width: 760px;
+  text-align: right;
+}
+.cta__more {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) {
+  .cta__more:hover { color: var(--text-primary); }
+}
+
 /* ——— Меньше движения ——— */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1790,6 +1804,7 @@ dialog::backdrop {
     gap: var(--space-8);
     text-align: center;
   }
+  .cta__note { text-align: center; }
   .viewer[open] {
     padding-block: var(--space-24) calc(var(--space-24) * 2 + 46px);
   }

@@ -21,6 +21,11 @@ const efforts = [
   { type: 'days', text: 'Новый элемент или другое поведение экрана. Обычно дни.' },
   { type: 'project', text: 'Новый шаг в сценарии, бэкенд или юристы. Это проект.' },
 ] as const;
+const notes = [
+  { title: 'Не юридическая консультация', text: 'Разбор — мнение дизайн-студии: как мы читаем норму и что видим на экране. Это не юридическое заключение и не оценка того, соблюдает ли приложение закон. Решения принимайте вместе с юристом.' },
+  { title: 'Независимо', text: 'Никто из разобранных приложений не заказывал, не оплачивал и не согласовывал разбор, мы с ними не связаны. Названия и экраны принадлежат владельцам и показаны для обзора и комментария.' },
+  { title: 'Снимок на дату', text: 'Экран показывает то, что мы увидели в день прогона, приложение могло измениться. Если что-то неточно или устарело, напишите на in@skoup.ru — проверим заново.' },
+] as const;
 ---
 
 <dialog class="modal method" tabindex="-1" aria-labelledby="method-title" data-method>
@@ -64,9 +69,17 @@ const efforts = [
       <p class="t-body-xs c-tertiary">Тип правки оцениваем снаружи: команду и её стек мы не знаем.</p>
     </section>
 
+    <section class="method__scale">
+      <h3 class="t-body-l">Что важно знать</h3>
+      <ul class="method__cols">
+        {notes.map((n) => (
+          <li><p class="t-body-s">{n.title}</p><p class="t-body-s c-secondary">{n.text}</p></li>
+        ))}
+      </ul>
+    </section>
+
     <div class="method__confirm">
       <Button block data-modal-close>Понятно</Button>
-      <p class="t-body-xs c-tertiary">Справочная информация, не юридическая консультация.</p>
     </div>
   </div>
 </dialog>

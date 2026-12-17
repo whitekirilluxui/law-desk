@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import redactedList from './redacted.json';
 /**
  * Разобранные приложения. РФ: Ozon, Wildberries, Яндекс Маркет — по одному продукту на площадку.
  * Тексты — из статьи «UX рассрочки на маркетплейсах» (skoup.ru) и сравнения 03-ru-marketplaces.
@@ -1285,7 +1288,8 @@ export const usedScreens = (app: App) => new Set(app.findings.flatMap((f) => f.s
  * Проверка при сборке: экран и норма должны совпадать на 100%.
  * — у темы с экранами есть нормы (кроме «Вне тем»);
  * — у находки с вердиктом есть норма, дословная цитата и экраны, которые существуют;
- * — нормы находки входят в нормы её тем.
+ * — нормы находки входят в нормы её тем;
+ * — каждый экран есть в `redacted.json` (персональные данные закрыты и проверены глазами) и лежит в public/screens.
  * Если что-то разошлось, сборка падает с перечнем ошибок.
  */
 const problems: string[] = [];
@@ -1293,9 +1297,12 @@ const normIds = new Set(NORMS.map((n) => n.id));
 for (const [id, info] of Object.entries(FLOW_INFO)) {
   for (const n of info.norms) if (!normIds.has(n)) problems.push(`тема ${id}: нет нормы ${n}`);
 }
+const redacted = new Set<string>(redactedList);
 for (const app of APPS) {
   const ids = new Set(app.screens.map((s) => s.id));
   for (const s of app.screens) {
+    if (!redacted.has(s.id)) problems.push(`${s.id}: нет в redacted.json — закройте персональные данные и добавьте экран в список`);
+    if (!existsSync(join(process.cwd(), 'public', 'screens', `${s.id}.webp`))) problems.push(`${s.id}: нет файла public/screens/${s.id}.webp`);
     if (!(s.flow in FLOWS)) problems.push(`${s.id}: нет темы ${s.flow}`);
     else if (s.flow !== 'other' && FLOW_INFO[s.flow].norms.length === 0) problems.push(`${s.id}: у темы ${s.flow} нет норм`);
     if (s.run !== undefined && !app.runs[s.run]) problems.push(`${s.id}: нет прогона ${s.run}`);
@@ -1313,4 +1320,4 @@ for (const app of APPS) {
     }
   }
 }
-if (problems.length) throw new Error(`Экраны и нормы разошлись:\n${problems.join('\n')}`);
+if (problems.length) throw new Error(`Проверка экранов и норм не прошла:\n${problems.join('\n')}`);
